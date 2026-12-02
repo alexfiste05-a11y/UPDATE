@@ -1,0 +1,18 @@
+Esteban : Bonjour madame Guesdon, merci de nous recevoir. Je suis Esteban et voici mon binôme, nous représentons Louise Émoi, une savonnerie bio artisanale du Tarn.
+Pharmacien : Bonjour, oui, j'ai un quart d'heure à vous accorder, pas plus.
+Binôme : Merci. Pour bien vous conseiller, pouvez-vous nous présenter votre pharmacie et votre rôle ?
+Pharmacien : Je suis titulaire, c'est moi qui décide des référencements, avec ma préparatrice qui gère la parapharmacie. On est en plein centre, à côté de la cathédrale.
+Esteban : Et qui sont vos clients principalement ?
+Pharmacien : Beaucoup d'habitants du quartier, des familles avec des enfants, des étudiants, et l'été pas mal de touristes.
+Binôme : En hygiène et soin, quelles marques proposez-vous aujourd'hui ?
+Pharmacien : On a une grande marque de dermocosmétique pour les peaux atopiques, et un fournisseur de savons bio, mais franchement leurs livraisons arrivent souvent en retard et il y a trop d'emballage plastique.
+Esteban : Qu'est-ce qui vous plaît chez vos fournisseurs actuels ?
+Pharmacien : La dermocosmétique, mes clients ont confiance, c'est rassurant. Je ne veux pas prendre de risque avec les peaux fragiles des bébés.
+Binôme : Vos clients vous demandent-ils des produits naturels ou zéro déchet ?
+Pharmacien : Oui, de plus en plus. Les jeunes mamans demandent des savons sans parfum, et les étudiants veulent du solide, sans plastique. Je n'ai pas grand-chose à leur proposer.
+Esteban : Qu'est-ce qui serait important pour vous dans une nouvelle marque ?
+Pharmacien : Que ce soit sérieux, avec les conformités réglementaires, que ça tourne en rayon, et je n'ai pas beaucoup de place, un petit linéaire près de la caisse.
+Binôme : Avez-vous un budget en tête pour un premier essai ?
+Pharmacien : Je ne veux pas me retrouver avec du stock qui dort. Un premier essai raisonnable, oui, mais pas des quantités énormes.
+Esteban : Et pour les déodorants, vous avez des retours de vos clients ?
+Pharmacien : Des clients me disent que les déodorants naturels leur donnent des rougeurs. Ça, c'est une vraie demande.

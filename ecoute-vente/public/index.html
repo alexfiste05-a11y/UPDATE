@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Écoute Vente — découverte</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Rappel légal au démarrage -->
+  <div id="legal" class="overlay">
+    <div class="legal-box">
+      <div class="legal-icon">🎙️</div>
+      <p class="legal-text">Prévenez les participants que la conversation est enregistrée</p>
+      <button id="legal-ok" class="btn btn-primary">C'est fait, continuer</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>Écoute Vente</h1>
+    <div id="mode" class="mode">…</div>
+  </header>
+
+  <main>
+    <section class="controls">
+      <button id="btn-start" class="btn btn-big btn-start">● Démarrer l'écoute</button>
+      <button id="btn-stop" class="btn btn-big btn-stop" disabled>■ Stop et analyser</button>
+      <div class="sub-controls">
+        <span id="timer" class="timer">00:00</span>
+        <span id="status" class="status"></span>
+      </div>
+    </section>
+
+    <section id="voices-bar" class="voices hidden">
+      <span class="voices-label">Voix détectées (clique pour nommer) :</span>
+      <div id="voices" class="voices-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Transcription</h2>
+        <div class="panel-actions">
+          <button id="btn-example" class="btn btn-small">Charger l'exemple</button>
+          <button id="btn-reset" class="btn btn-small">Effacer</button>
+        </div>
+      </div>
+      <div id="transcript" class="transcript">
+        <p class="placeholder">Astuce réglage : au début, demandez à chacun de dire une phrase (« Je suis Esteban », « Je suis le binôme », « Je suis le pharmacien »), puis cliquez sur chaque « Voix » pour lui donner son nom.</p>
+      </div>
+      <div id="interim" class="interim"></div>
+    </section>
+
+    <section id="analysis-panel" class="panel hidden">
+      <div class="panel-head">
+        <h2>Compte rendu</h2>
+        <div class="panel-actions">
+          <button id="btn-reanalyze" class="btn btn-small">Relancer l'analyse</button>
+        </div>
+      </div>
+      <div id="reformulation" class="reformulation"></div>
+      <div id="analysis" class="analysis"></div>
+      <div class="bottom-actions">
+        <button id="btn-copy" class="btn btn-primary">📋 Copier le compte rendu</button>
+        <button id="btn-save" class="btn">💾 Sauvegarder (.md)</button>
+      </div>
+      <p id="save-info" class="save-info"></p>
+    </section>
+  </main>
+
+  <!-- Menu pour nommer une voix -->
+  <div id="name-menu" class="name-menu hidden">
+    <button data-name="Esteban">Esteban</button>
+    <button data-name="Binôme">Binôme</button>
+    <button data-name="Pharmacien">Pharmacien</button>
+    <button data-name="__autre">Autre nom…</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
