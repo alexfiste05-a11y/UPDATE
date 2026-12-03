@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commande Louise Émoi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a sales meeting, calm and artisanal like the brand
+   IDEA the brand's own professional catalogue, turned into an order pad, ending on a printed A4 document
+   PICTURE the real product photos as tappable cards, then the live discount ladder and the A4 bon de commande / devis
+   COLOUR white paper, deep sage ink, sage field, Calendula coral accent for what changes the price
+   TYPE Cormorant Garamond titles + Jost text (the catalogue's own faces)
+   LAYOUT laptop: catalogue grid left, sticky order panel right; phone: one column, slim sticky total bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141915);--ink:light-dark(#26302a,#e9eee9);--mute:light-dark(#66736a,#a3b0a6);--line:light-dark(#e3e8e2,#2c352e);--sage:light-dark(#5d7a5f,#9dbb9f);--field:light-dark(#eef3ec,#1c241e);--card:light-dark(#ffffff,#1a201b);--acc:light-dark(#d9653b,#f08a5d);--accbg:light-dark(#fdeee6,#3a2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,3vw,40px)}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:22px}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1300px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;border-bottom:1px solid var(--line)}
+.logo{height:44px;width:auto}
+:root[data-theme=dark] .logo{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+.top .who{flex:1 1 300px}.top .who h1{white-space:nowrap}
+.top .who p{margin:4px 0 0;color:var(--mute)}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+.steps a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.steps a b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--field);font-weight:500;font-size:13px}
+.steps a.on{background:var(--sage);border-color:var(--sage);color:var(--bg)}
+.steps a.on b{background:var(--bg);color:var(--sage)}
+.mode{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:var(--mute)}
+.mode input{width:20px;height:20px;accent-color:var(--sage)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.view{display:none}.view.on{display:block}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.chip{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer}
+.chip.on{border-color:var(--sage);background:var(--field);color:var(--sage);font-weight:500}
+.gamme{margin:28px 0 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.gamme span{color:var(--mute);font-size:14px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.prod{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.prod.sel{border-color:var(--sage);box-shadow:0 0 0 2px var(--sage) inset}
+.ph{aspect-ratio:4/3;background:#f6f4ef;display:grid;place-items:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .noimg{font-family:"Cormorant Garamond",serif;font-size:22px;color:#5d7a5f;text-align:center;padding:16px;line-height:1.1}
+.pb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ref{font-size:13px;color:var(--mute)}
+.pn{font-family:"Cormorant Garamond",serif;font-size:22px;line-height:1.1}
+.act{font-size:14px;color:var(--mute);flex:1}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--field);color:var(--sage);align-self:flex-start}
+.prices{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px dashed var(--line);padding-top:8px}
+.prices b{font-weight:500;font-size:16px;white-space:nowrap}
+.seller{color:var(--acc)}
+body:not(.vend) .seller{display:none!important}
+.stepper{display:flex;align-items:center;gap:8px;margin-top:4px}
+.stepper button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-size:20px;cursor:pointer}
+.stepper button:hover{border-color:var(--sage)}
+.stepper button:focus-visible,.chip:focus-visible,.steps a:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stepper .q{flex:1;text-align:center;line-height:1.15}
+.stepper .q b{font-size:20px;font-weight:500;display:block}
+.stepper .q small{color:var(--mute);font-size:13px}
+.panel{position:sticky;top:12px;border:1px solid var(--line);border-radius:18px;background:var(--field);padding:20px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:1000px){.panel{position:static}}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.kpis div{background:var(--card);border-radius:10px;padding:8px 4px}
+.kpis b{display:block;font-size:22px;font-weight:500}
+.kpis span{font-size:13px;color:var(--mute)}
+.ladder{display:grid;gap:6px}
+.rung{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid transparent;font-size:14px}
+.rung i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:12px}
+.rung.ok i{background:var(--sage);border-color:var(--sage);color:var(--bg)}
+.rung.cur{border-color:var(--acc)}
+.rung b{font-weight:500;white-space:nowrap}
+.hint{font-size:14px;background:var(--accbg);color:var(--ink);border-radius:10px;padding:10px 12px}
+.hint:empty{display:none}
+.meter{height:8px;border-radius:9px;background:var(--card);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--sage);transition:width .3s}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.sum dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum dt.minus+dd{color:var(--acc)}
+.sum .tot{font-weight:600;font-size:18px;border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
+.big{font-family:"Cormorant Garamond",serif;font-size:clamp(36px,4vw,48px);line-height:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--sage);background:var(--sage);color:var(--bg);cursor:pointer;text-decoration:none;font-weight:500}
+.btn.ghost{background:transparent;color:var(--sage)}
+.lines{list-style:none;margin:0;padding:0;font-size:14px;max-height:220px;overflow:auto}
+.lines li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dotted var(--line)}
+.lines li span:last-child{white-space:nowrap}
+.cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
+.box{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.box p{margin:0;font-size:15px;color:var(--mute)}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.opt input[type=radio],.opt input[type=checkbox]{width:20px;height:20px;accent-color:var(--sage);flex:none}
+.opt span{flex:1}
+.opt em{font-style:normal;white-space:nowrap;color:var(--mute)}
+.opt.free em{color:var(--sage);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.rate{display:flex;align-items:baseline;justify-content:space-between}
+.rate b{font-family:"Cormorant Garamond",serif;font-size:44px;font-weight:500;color:var(--acc)}
+.num{width:72px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;text-align:right}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 16px}
+.form label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
+.form input,.form textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.doctabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0}
+.doctabs .sp{flex:1}
+.msg{font-size:14px;color:var(--mute)}
+.paperwrap{background:var(--field);border-radius:18px;padding:clamp(8px,3vw,32px);overflow-x:auto}
+.paper{background:#fff;color:#26302a;width:min(794px,100%);min-width:660px;margin:0 auto;padding:clamp(28px,4vw,48px);box-shadow:0 1px 3px rgba(0,0,0,.12);font:13px/1.45 Jost,system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.kpis b{font-size:18px}.bar.bar{display:flex}}
+.bar{display:none;position:sticky;bottom:0;z-index:5;background:var(--sage);color:var(--bg);padding:10px 16px;justify-content:space-between;align-items:center;gap:12px}
+.bar a{color:var(--bg);font-weight:500}
+</style>
+<style id="docstyle">
+.d{color:#26302a}
+.d h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;margin:0}
+.d .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #5d7a5f;padding-bottom:14px}
+.d .hd img{height:42px}
+.d .hd .r{text-align:right}
+.d .hd .r div{color:#66736a}
+.d .parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.d .parties div{border:1px solid #e3e8e2;border-radius:8px;padding:10px 12px}
+.d .parties b{display:block;font-size:11px;color:#5d7a5f;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.d table{width:100%;border-collapse:collapse;margin:10px 0}
+.d th{background:#eef3ec;color:#3d5440;font-weight:500;text-align:left;padding:6px;font-size:11.5px}
+.d td{padding:5px 6px;border-bottom:1px solid #e3e8e2;vertical-align:top}
+.d .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.d .tots{display:grid;grid-template-columns:1fr 290px;gap:20px;align-items:start}
+.d .tots table td{border:0;padding:3px 6px}
+.d .tots .g td{border-top:1px solid #26302a;font-weight:600;font-size:14px}
+.d .tots .m td{color:#b4512c}
+.d .info{border:1px solid #e3e8e2;border-radius:8px;padding:10px 12px;font-size:12px}
+.d .info p{margin:0 0 4px}
+.d .info b{color:#3d5440;font-weight:500}
+.d .sign{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.d .sign div{border:1px solid #e3e8e2;border-radius:8px;height:96px;padding:8px 10px;font-size:12px;color:#66736a}
+.d .cgv{margin-top:12px;font-size:12px}
+.d .foot{margin-top:16px;font-size:10.5px;color:#66736a;border-top:1px solid #e3e8e2;padding-top:8px}
+.d .sub td{color:#66736a;font-size:11.5px}
+</style>
+</head>
+<body class="vend">
+<header class="band top">
+  <img class="logo" alt="Louise émoi" src="__LOGO__">
+  <div class="who">
+    <h1>Commande professionnelle</h1>
+    <p>Pharmacie Saint-Étienne, Toulouse · Tarifs pharmacies 2026</p>
+  </div>
+  <nav class="steps" aria-label="Étapes">
+    <a href="#catalogue" data-v="catalogue"><b>1</b>Catalogue</a>
+    <a href="#conditions" data-v="conditions"><b>2</b>Conditions négociées</a>
+    <a href="#documents" data-v="documents"><b>3</b>Bon de commande &amp; devis</a>
+  </nav>
+  <label class="mode" title="Masque les infos internes (marges, remise maximale) quand vous partagez l'écran avec la pharmacie"><input type="checkbox" id="vend" checked> Mode vendeur</label>
+</header>
+
+<main class="band wrap layout">
+<div>
+  <section class="view" id="v-catalogue">
+    <h2>Choisissez les références</h2>
+    <p class="msg">Commande au carton, par référence. Les cartons et prix viennent du catalogue professionnel. La sélection de départ est un exemple : « Vider » pour repartir de zéro.</p>
+    <div class="filters" id="filters"></div>
+    <div id="cat"></div>
+  </section>
+
+  <section class="view" id="v-conditions">
+    <h2>Conditions négociées</h2>
+    <p class="msg">Les paliers de remise, le franco et la PLV se calculent seuls à partir de la commande. Vous gardez la main sur ce qui se négocie.</p>
+    <div class="cond">
+      <div class="box">
+        <h3>Remise quantitative</h3>
+        <div class="rate"><span id="tierName">—</span><b id="rateTxt">0 %</b></div>
+        <input type="range" id="rate" min="0" max="15" step="0.5" value="5" aria-label="Taux de remise accordé">
+        <p id="rateHelp"></p>
+        <p class="seller">Donnant-donnant : n'accordez le haut de la fourchette qu'en échange d'une contrepartie (plus de références, paiement comptant, mise en avant en vitrine).</p>
+      </div>
+      <div class="box">
+        <h3>Livraison</h3>
+        <label class="opt"><input type="radio" name="zone" value="tls" checked><span>Toulouse et agglomération, par l'équipe Louise Émoi</span><em>48 h</em></label>
+        <label class="opt"><input type="radio" name="zone" value="fr"><span>Reste de la France, par transporteur</span><em>72 h</em></label>
+        <div class="meter" aria-hidden="true"><span id="francoBar"></span></div>
+        <p id="francoTxt"></p>
+      </div>
+      <div class="box">
+        <h3>PLV</h3>
+        <p id="plvTxt"></p>
+        <div id="plvOpts"></div>
+      </div>
+      <div class="box">
+        <h3>Services</h3>
+        <label class="opt"><input type="radio" name="anim" value="0" checked><span>Pas d'animation</span><em>—</em></label>
+        <label class="opt"><input type="radio" name="anim" value="1"><span>Animation conseil en pharmacie (½ journée)</span><em>100,00 € HT</em></label>
+        <label class="opt free"><input type="radio" name="anim" value="2"><span>Animation offerte <span class="seller">(dernier recours)</span></span><em>Offerte</em></label>
+        <label class="opt free"><input type="checkbox" id="visite" checked><span>Visite de l'atelier de Vielmur-sur-Agout pour l'équipe</span><em>Offerte</em></label>
+      </div>
+      <div class="box">
+        <h3>Paiement</h3>
+        <label class="opt"><input type="radio" name="pay" value="30" checked><span>30 jours fin de mois</span><em id="echTxt"></em></label>
+        <label class="opt"><input type="radio" name="pay" value="cpt"><span>Comptant, escompte 2 %</span><em id="escTxt"></em></label>
+        <label class="opt"><span>Acompte versé à la commande</span><input class="num" type="number" id="acompte" min="0" step="10" value="0" aria-label="Acompte en euros"><em>€</em></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-documents">
+    <h2>Bon de commande &amp; devis</h2>
+    <div class="box" style="margin-top:16px">
+      <h3>Informations des deux parties</h3>
+      <div class="form" id="form"></div>
+    </div>
+    <div class="doctabs">
+      <button class="chip on" data-doc="bc">Bon de commande</button>
+      <button class="chip" data-doc="devis">Devis</button>
+      <span class="sp"></span>
+      <button class="btn" id="dl">Télécharger pour imprimer</button>
+      <span class="msg" id="dlmsg"></span>
+    </div>
+    <div class="paperwrap"><div class="paper"><div class="d" id="doc"></div></div></div>
+  </section>
+</div>
+
+<aside class="panel" aria-label="Récapitulatif">
+  <div class="kpis"><div><b id="kRefs">0</b><span>références</span></div><div><b id="kCart">0</b><span>cartons</span></div><div><b id="kUnits">0</b><span>unités</span></div></div>
+  <div class="ladder" id="ladder"></div>
+  <div class="hint" id="hint"></div>
+  <ul class="lines" id="lines"></ul>
+  <dl class="sum" id="sum"></dl>
+  <div><span class="msg">Net à payer TTC</span><div class="big" id="bigTot">0,00 €</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#documents" id="go">Voir le bon de commande</a><button class="btn ghost" id="clear">Vider</button></div>
+</aside>
+</main>
+<div class="bar"><span>Net TTC <b id="barTot">0,00 €</b></span><a href="#documents">Bon de commande →</a></div>
+
+<script>
+{
+const IMG=__IMGS__;
+const G=[
+ {id:'SAV',name:'Savons · 100 g',per:12,unit:'savon'},
+ {id:'SHA',name:'Shampoings solides',per:6,unit:'shampoing'},
+ {id:'DEO',name:'Déodorants solides · 50 g',per:6,unit:'déodorant'},
+ {id:'BAU',name:'Baumes · 15 ml',per:6,unit:'baume'},
+ {id:'DEN',name:'Dentifrice en pastilles',per:12,unit:'boîte'},
+ {id:'LIQ',name:'Savon liquide · 500 ml',per:6,unit:'flacon'}];
+const P=[
+ ['SAV-01','SAV','Fraîcheur de Menthe','Menthe, thé vert','Peaux normales',5.30,3.67,0],
+ ['SAV-02','SAV','Douce France','Lavandin, macadamia (exfoliant)','Peaux normales',5.30,3.67,1],
+ ['SAV-03','SAV','Patchouli Sensuel','Patchouli','Peaux normales',5.30,3.67,2],
+ ['SAV-04','SAV','Détox émoi','Charbon, ricin','Peaux mixtes, grasses ou acnéiques',5.30,3.67,3],
+ ['SAV-05','SAV','Niaouli Ni Bouton','Neem, niaouli, cacao','Peaux mixtes, grasses ou acnéiques',5.30,3.67,4],
+ ['SAV-06','SAV',"Caresse d'Ortie",'Ortie, chanvre','Peaux mixtes, grasses ou acnéiques',5.30,3.67,5],
+ ['SAV-07','SAV','Tout Doux','Sans huile essentielle · bébés, enfants, femmes enceintes','Peaux sèches et sensibles',5.30,3.67,6],
+ ['SAV-08','SAV','Voie Lactée','Lait de brebis, noisette','Peaux sèches et sensibles',5.30,3.67,7],
+ ['SAV-09','SAV','Calendula',"Calendula, lait d'avoine",'Peaux sèches et sensibles',5.30,3.67,8],
+ ['SAV-10','SAV',"Nectar d'Aloe",'Aloe, miel, macadamia','Peaux sèches et sensibles',4.80,3.33,9],
+ ['SAV-11','SAV',"Délicatesse d'Ânesse","Lait d'ânesse",'Peaux sèches et sensibles',5.90,4.09,10],
+ ['SAV-12','SAV',"Secret d'Argan",'Argan','Peaux matures',5.30,3.67,11],
+ ['SAV-13','SAV','Immortelle','Immortelle, abricot','Peaux matures',4.80,3.33,12],
+ ['SAV-14','SAV','Chanvre','Chanvre · corps, cheveux et barbe','Hommes',5.30,3.67,13],
+ ['SHA-01','SHA','Le Nourrissant','Cheveux secs et abîmés (argile rose)','Cheveux',8.60,5.96,14],
+ ['SHA-02','SHA',"L'Équilibrant",'Cuir chevelu gras','Cheveux',8.60,5.96,15],
+ ['SHA-03','SHA',"L'Alexandrin",'Tous types de cheveux (nigelle, menthe poivrée)','Cheveux',8.60,5.96,16],
+ ['DEO-01','DEO','Peaux sensibles','Sans huile essentielle','Déodorants',10.90,7.55,17],
+ ['DEO-02','DEO','Citron & Patchouli','Sans bicarbonate','Déodorants',10.90,7.55,18],
+ ['DEO-03','DEO','Géranium & Palmarosa','Parfum floral','Déodorants',10.90,7.55,19],
+ ['DEO-04','DEO','Menthe & Tea tree','Parfum frais','Déodorants',10.90,7.55,20],
+ ['BAU-01','BAU','Baume Calendula','Peaux irritées, sensibles','Peaux sèches et sensibles',15.00,10.39,21],
+ ['BAU-02','BAU','Baume Immortelle Réparateur','Peaux matures ou sèches, massages','Peaux matures',11.90,8.26,22],
+ ['DEN-01','DEN','Dentifrice en pastilles Menthe','Boîte de 40 pastilles','Hygiène',4.40,3.05,23],
+ ['LIQ-01','LIQ',"Savon liquide Fleur d'Agrumes",'500 ml, tous types de peau','Hygiène',11.95,8.28,-1]
+].map(a=>({ref:a[0],g:a[1],name:a[2],act:a[3],peau:a[4],pvc:a[5],ht:a[6],img:a[7]}));
+const GM=Object.fromEntries(G.map(g=>[g.id,g]));
+const TVA=0.20,FRANCO=250,PORT=5,ESC=0.02;
+const PLV=[{id:'pres',name:'Présentoir en bois',pu:40,free:48},{id:'aff',name:'Affiche',pu:10,free:24},{id:'affp',name:'Affiche produit',pu:3,free:24}];
+const FIELDS=[['fNom','Fournisseur','Louise Émoi'],['fAdr','Adresse fournisseur','Atelier, 81570 Vielmur-sur-Agout'],['fSiren','SIREN / RCS fournisseur',''],['fCont','Commerciaux',''],
+ ['cNom','Client','Pharmacie Saint-Étienne'],['cCont','Contact client','Frédérique Guesdon'],['cAdr','Adresse client','Centre-ville, près de la cathédrale, 31000 Toulouse'],['cSiret','SIRET client',''],['cMail','E-mail / téléphone client',''],
+ ['num','N° de commande',''],['date','Date','']];
+const today=new Date();
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fr=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+const eur=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=v=>Math.round(v*100)/100;
+const $=id=>document.getElementById(id);
+
+const EX={'SAV-07':2,'SAV-09':1,'SAV-04':1,'SAV-11':1,'BAU-02':1,'BAU-01':1,'DEO-01':1};
+let S={q:{...EX},rate:7,zone:'tls',anim:'0',visite:true,pay:'30',acompte:0,plv:{pres:0,aff:0,affp:0},f:{},filter:'Tout',doc:'bc',vend:true};
+try{const s=JSON.parse(localStorage.getItem('le-bdc')||'null');if(s)S={...S,...s}}catch(e){}
+FIELDS.forEach(([k,,v])=>{if(S.f[k]===undefined)S.f[k]=v});
+if(!S.f.num)S.f.num='BC-'+today.getFullYear()+pad(today.getMonth()+1)+pad(today.getDate())+'-001';
+if(!S.f.date)S.f.date=ymd(today);
+const save=()=>{try{localStorage.setItem('le-bdc',JSON.stringify(S))}catch(e){}};
+
+function calc(){
+  const items=P.filter(p=>S.q[p.ref]>0).map(p=>{const per=GM[p.g].per,c=S.q[p.ref],u=c*per;return {...p,c,per,u,tot:r2(u*p.ht)}});
+  const refs=items.length,cart=items.reduce((a,b)=>a+b.c,0),units=items.reduce((a,b)=>a+b.u,0);
+  let tier=0,min=0,max=0;
+  if(refs>10&&cart>=12){tier=3;min=5;max=15}else if(refs>=6&&cart>=8){tier=2;min=5;max=10}else if(refs>=4){tier=1;min=5;max=5}
+  const rate=tier?Math.min(max,Math.max(min,S.rate)):0;
+  const brut=r2(items.reduce((a,b)=>a+b.tot,0));
+  const rem=r2(brut*rate/100);
+  const netProd=r2(brut-rem);
+  const plv=PLV.map(x=>{const q=S.plv[x.id]||0,free=units>=x.free;return {...x,q,free,tot:free?0:r2(q*x.pu)}});
+  const plvTot=r2(plv.reduce((a,b)=>a+b.tot,0));
+  const anim=S.anim==='1'?100:0;
+  const netCom=r2(netProd+plvTot+anim);
+  const escompte=S.pay==='cpt'?r2(netCom*ESC):0;
+  const netFin=r2(netCom-escompte);
+  const franco=netProd>=FRANCO;
+  const port=franco?0:r2(cart*PORT);
+  const netHT=r2(netFin+port);
+  const tva=r2(netHT*TVA);
+  const ttc=r2(netHT+tva);
+  const acompte=Math.min(ttc,Math.max(0,+S.acompte||0));
+  const od=new Date(S.f.date+'T12:00:00');
+  const d30=new Date(od);d30.setDate(d30.getDate()+30);
+  const ech=new Date(d30.getFullYear(),d30.getMonth()+1,0);
+  const liv=new Date(od);let add=S.zone==='tls'?2:3;while(add>0){liv.setDate(liv.getDate()+1);if(liv.getDay()%6)add--}
+  return {items,refs,cart,units,tier,min,max,rate,brut,rem,netProd,plv,plvTot,anim,netCom,escompte,netFin,franco,port,netHT,tva,ttc,acompte,ech,liv,od};
+}
+
+const peaux=['Tout',...new Set(P.map(p=>p.peau))];
+function renderFilters(){$('filters').innerHTML=peaux.map(p=>`<button class="chip${S.filter===p?' on':''}" data-f="${esc(p)}">${esc(p)}</button>`).join('')}
+function card(p){
+  const g=GM[p.g],q=S.q[p.ref]||0,pvcHT=p.pvc/(1+TVA),m=pvcHT-p.ht;
+  const ph=p.img>=0?`<img src="${IMG['i'+p.img]}" alt="${esc(p.name)}" loading="lazy">`:`<div class="noimg">Savon liquide<br>Fleur d'Agrumes<br><small>500 ml</small></div>`;
+  return `<article class="prod${q?' sel':''}" data-ref="${p.ref}"><div class="ph">${ph}</div><div class="pb">
+  <span class="ref">${p.ref}</span><span class="pn">${esc(p.name)}</span><span class="act">${esc(p.act)}</span><span class="tag">${esc(p.peau)}</span>
+  <div class="prices"><span>PVC TTC<br><b>${eur(p.pvc)}</b></span><span style="text-align:right">Achat HT<br><b>${eur(p.ht)}</b></span></div>
+  <div class="prices seller"><span>Marge pharmacie / unité</span><b>${eur(m)}</b></div>
+  <div class="stepper"><button data-d="-1" aria-label="Retirer un carton">−</button><span class="q"><b>${q}</b><small>carton${q>1?'s':''} · ${q*g.per} ${g.unit}${q*g.per>1?'s':''}</small></span><button data-d="1" aria-label="Ajouter un carton">+</button></div>
+  <span class="ref">Carton de ${g.per} · ${eur(g.per*p.ht)} HT</span></div></article>`;
+}
+function renderCat(){
+  const list=P.filter(p=>S.filter==='Tout'||p.peau===S.filter);
+  $('cat').innerHTML=G.map(g=>{const ps=list.filter(p=>p.g===g.id);if(!ps.length)return '';
+    return `<div class="gamme"><h3>${g.name}</h3><span>Carton de ${g.per}</span></div><div class="grid">${ps.map(card).join('')}</div>`}).join('');
+}
+
+function renderSide(c){
+  $('kRefs').textContent=c.refs;$('kCart').textContent=c.cart;$('kUnits').textContent=c.units;
+  const rungs=[[1,'4 références, 1 carton de chaque','5 %'],[2,'6 références, 8 cartons','5 à 10 %'],[3,'Plus de 10 références, 12 cartons','jusqu\'à 15 %']];
+  $('ladder').innerHTML=rungs.map(([t,l,v])=>`<div class="rung${c.tier>=t?' ok':''}${c.tier===t?' cur':''}"><i>${c.tier>=t?'✓':t}</i><span>${l}</span><b>${v}</b></div>`).join('');
+  let h='';
+  if(c.tier===0)h=`Encore ${4-c.refs} référence${4-c.refs>1?'s':''} pour débloquer 5 % de remise.`;
+  else if(c.tier===1){const r=Math.max(0,6-c.refs),k=Math.max(0,8-c.cart);h=`Palier suivant (jusqu'à 10 %) : ${[r?r+' référence'+(r>1?'s':''):'',k?k+' carton'+(k>1?'s':''):''].filter(Boolean).join(' et ')} de plus.`}
+  else if(c.tier===2){const r=Math.max(0,11-c.refs),k=Math.max(0,12-c.cart);h=`Palier suivant (jusqu'à 15 %) : ${[r?r+' référence'+(r>1?'s':''):'',k?k+' carton'+(k>1?'s':''):''].filter(Boolean).join(' et ')} de plus.`}
+  if(!c.franco&&c.cart)h+=` Franco de port dans ${eur(FRANCO-c.netProd)} HT.`;
+  $('hint').textContent=h.trim();
+  $('lines').innerHTML=c.items.map(i=>`<li><span>${i.c} × ${esc(i.name)}</span><span>${eur(i.tot)}</span></li>`).join('')||'<li><span>Aucun produit</span><span></span></li>';
+  const rows=[['Montant brut HT',c.brut],[`Remise ${String(c.rate).replace('.',',')} %`,-c.rem,'minus'],['Net commercial HT',c.netCom]];
+  if(c.escompte)rows.push(['Escompte 2 %',-c.escompte,'minus'],['Net financier HT',c.netFin]);
+  rows.push([c.franco?'Port (franco)':`Port ${c.cart} × 5 €`,c.port],['Net HT',c.netHT],['TVA 20 %',c.tva],['Net à payer TTC',c.ttc,'tot']);
+  $('sum').innerHTML=rows.map(([l,v,k])=>`<dt class="${k||''}">${l}</dt><dd class="${k||''}">${eur(v)}</dd>`).join('');
+  $('bigTot').textContent=eur(c.ttc);$('barTot').textContent=eur(c.ttc);
+}
+
+function renderCond(c){
+  const names=['Pas encore de remise','Palier 1','Palier 2 · négociable','Palier 3 · négociable'];
+  $('tierName').textContent=names[c.tier];
+  $('rateTxt').textContent=String(c.rate).replace('.',',')+' %';
+  const r=$('rate');r.min=c.min;r.max=c.max;r.value=c.rate;r.disabled=c.tier<2;
+  $('rateHelp').textContent=c.tier===0?'Il faut au moins 4 références (1 carton chacune).':c.tier===1?'Remise fixe de 5 %.':`Fourchette autorisée : ${c.min} à ${c.max} %.`;
+  $('francoBar').style.width=Math.min(100,c.netProd/FRANCO*100)+'%';
+  $('francoTxt').textContent=c.franco?`Franco de port atteint (${eur(c.netProd)} HT de produits). Livraison prévue le ${fr(c.liv)}.`:`${eur(c.netProd)} HT sur ${FRANCO} € : port facturé 5 € HT par carton, soit ${eur(c.port)} HT. Livraison prévue le ${fr(c.liv)}.`;
+  $('plvTxt').textContent=c.units>=48?`${c.units} unités : affichettes, mini-savons, présentoir en bois et panneau vitrine offerts.`:c.units>=24?`${c.units} unités : affichettes et mini-savons offerts. Présentoir et panneau vitrine offerts dès 48 unités (encore ${48-c.units}).`:`${c.units} unités : PLV payante en dessous de 24 unités.`;
+  $('plvOpts').innerHTML=c.plv.map(x=>`<label class="opt${x.free?' free':''}"><span>${x.name}</span>${x.free?'<em>Offert</em>':`<input class="num" type="number" min="0" step="1" data-plv="${x.id}" value="${x.q}" aria-label="Quantité ${x.name}"><em>${eur(x.pu)} HT</em>`}</label>`).join('');
+  document.querySelector(`input[name=zone][value=${S.zone}]`).checked=true;
+  document.querySelector(`input[name=anim][value="${S.anim}"]`).checked=true;
+  document.querySelector(`input[name=pay][value="${S.pay}"]`).checked=true;
+  $('visite').checked=S.visite;$('acompte').value=S.acompte;
+  $('echTxt').textContent='échéance '+fr(c.ech);
+  $('escTxt').textContent=c.escompte?'− '+eur(c.escompte):'− 2 %';
+}
+
+function docHTML(c,kind){
+  const f=k=>esc(S.f[k]||'');
+  const blank=k=>S.f[k]?f(k):'<span style="color:#b9c2bb">à compléter</span>';
+  const isD=kind==='devis';
+  const numDoc=isD?f('num').replace(/^BC/,'DEV'):f('num');
+  const valid=new Date(c.od);valid.setDate(valid.getDate()+30);
+  const lines=c.items.map(i=>`<tr><td>${i.ref}</td><td>${esc(i.name)}<br><span style="color:#66736a">${GM[i.g].name.split(' ·')[0]} · carton de ${i.per}</span></td><td class="n">${i.c}</td><td class="n">${i.u}</td><td class="n">${eur(i.ht)}</td><td class="n">20 %</td><td class="n">${eur(i.tot)}</td><td class="n">${eur(r2(i.tot*1.2))}</td></tr>`).join('');
+  const plvL=c.plv.filter(x=>!x.free&&x.q).map(x=>`<tr><td>PLV</td><td>${x.name}</td><td class="n"></td><td class="n">${x.q}</td><td class="n">${eur(x.pu)}</td><td class="n">20 %</td><td class="n">${eur(x.tot)}</td><td class="n">${eur(r2(x.tot*1.2))}</td></tr>`).join('');
+  const extra=[c.units>=24?`<tr class="sub"><td>PLV</td><td>Affichettes et échantillons (mini-savons)</td><td></td><td class="n">1</td><td class="n">offert</td><td class="n">20 %</td><td class="n">${eur(0)}</td><td class="n">${eur(0)}</td></tr>`:'',
+    c.units>=48?`<tr class="sub"><td>PLV</td><td>Présentoir en bois et panneau vitrine Louise Émoi</td><td></td><td class="n">1</td><td class="n">offert</td><td class="n">20 %</td><td class="n">${eur(0)}</td><td class="n">${eur(0)}</td></tr>`:'',
+    S.anim!=='0'?`<tr${S.anim==='2'?' class="sub"':''}><td>SERV</td><td>Animation conseil en pharmacie (½ journée)</td><td></td><td class="n">1</td><td class="n">${S.anim==='1'?eur(100):'offerte'}</td><td class="n">20 %</td><td class="n">${eur(c.anim)}</td><td class="n">${eur(c.anim*1.2)}</td></tr>`:'',
+    S.visite?`<tr class="sub"><td>SERV</td><td>Visite de l'atelier de Vielmur-sur-Agout (formation de l'équipe)</td><td></td><td class="n">1</td><td class="n">offerte</td><td class="n">20 %</td><td class="n">${eur(0)}</td><td class="n">${eur(0)}</td></tr>`:''].join('');
+  const tr=(l,v,k)=>`<tr class="${k||''}"><td>${l}</td><td class="n">${eur(v)}</td></tr>`;
+  const tots=[tr('Montant brut HT (produits)',c.brut),c.rem?tr(`Remise ${String(c.rate).replace('.',',')} %`,-c.rem,'m'):'',tr('Net commercial HT',c.netCom),
+    c.escompte?tr('Escompte 2 % (comptant)',-c.escompte,'m'):'',c.escompte?tr('Net financier HT',c.netFin):'',
+    tr(c.franco?'Frais de port (franco)':`Frais de port (${c.cart} cartons × 5 €)`,c.port),tr('Total net HT',c.netHT),tr('TVA 20 %',c.tva),tr('Net à payer TTC',c.ttc,'g'),
+    !isD&&c.acompte?tr('Acompte versé',-c.acompte,'m'):'',!isD&&c.acompte?tr('Reste à payer TTC',r2(c.ttc-c.acompte),'g'):''].join('');
+  const pay=S.pay==='cpt'?'Comptant, à la commande, escompte de 2 % déduit':`Virement à 30 jours fin de mois, échéance le ${fr(c.ech)}`;
+  return `<div class="hd"><div><img src="${IMG.logo}" alt="Louise émoi"><div style="margin-top:8px">${f('fNom')} · ${f('fAdr')}<br>SIREN / RCS : ${blank('fSiren')}${S.f.fCont?'<br>Commerciaux : '+f('fCont'):''}</div></div>
+   <div class="r"><h1>${isD?'Devis':'Bon de commande'}</h1><div>N° ${numDoc}</div><div>Date : ${fr(c.od)}</div>${isD?`<div>Valable jusqu'au ${fr(valid)}</div>`:''}</div></div>
+   <div class="parties"><div><b>Fournisseur</b>${f('fNom')}<br>${f('fAdr')}<br>SIREN / RCS : ${blank('fSiren')}</div>
+   <div><b>Client</b>${f('cNom')}<br>À l'attention de ${f('cCont')}<br>${f('cAdr')}<br>SIRET : ${blank('cSiret')}${S.f.cMail?'<br>'+f('cMail'):''}</div></div>
+   <table><thead><tr><th>Réf.</th><th>Désignation</th><th class="n">Cartons</th><th class="n">Unités</th><th class="n">PU HT</th><th class="n">TVA</th><th class="n">Total HT</th><th class="n">Total TTC</th></tr></thead>
+   <tbody>${lines||'<tr><td colspan="8">Aucun produit sélectionné</td></tr>'}${plvL}${extra}</tbody></table>
+   <div class="tots"><div class="info">
+     <p><b>Remise :</b> ${c.tier?`palier ${c.tier} (${c.refs} références, ${c.cart} cartons), ${String(c.rate).replace('.',',')} % sur les produits`:'aucune (moins de 4 références)'}</p>
+     <p><b>Livraison :</b> ${S.zone==='tls'?"Toulouse et agglomération, par l'équipe Louise Émoi sous 48 h":'transporteur, sous 72 h'} · prévue le ${fr(c.liv)} · ${f('cAdr')}</p>
+     <p><b>Frais de port :</b> ${c.franco?'franco de port (commande ≥ 250 € HT)':'5 € HT par carton (commande < 250 € HT)'}</p>
+     <p><b>Paiement :</b> ${pay}${!isD&&c.acompte?' · acompte de '+eur(c.acompte):''}</p>
+     <p><b>Supports :</b> kit de communication (visuels réseaux sociaux, fiches conseil par type de peau) et référencement du point de vente sur louiseemoi.com.</p>
+     <p><b>Prix de vente conseillés :</b> identiques aux prix publics de la marque (PVC TTC du catalogue).</p>
+   </div><table>${tots}</table></div>
+   ${isD?`<div class="cgv">Devis gratuit, valable 30 jours. Pour l'accepter, retournez-le daté et signé avec la mention « Bon pour accord ».</div>
+   <div class="sign"><div>Pour Louise Émoi<br>Date et signature</div><div>Pour le client : « Bon pour accord »<br>Date, signature et cachet</div></div>`
+   :`<div class="cgv">☐ Le client reconnaît avoir lu et accepté les Conditions Générales de Vente de Louise Émoi.</div>
+   <div class="sign"><div>Le fournisseur<br>Date, signature et cachet</div><div>Le client, « Bon pour commande »<br>Date, signature et cachet</div></div>`}
+   <div class="foot">Une fois signé par les deux parties, ce bon de commande vaut contrat de vente : Louise Émoi s'engage à livrer, le client à réceptionner et à payer la commande. La facture est émise à la livraison. Pénalités de retard au taux légal et indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 du Code de commerce). Cosmétiques notifiés sur le portail CPNP.</div>`;
+}
+
+function renderForm(){
+  $('form').innerHTML=FIELDS.map(([k,l])=>`<label>${l}<input id="in-${k}" data-k="${k}" type="${k==='date'?'date':'text'}" value="${esc(S.f[k]||'')}"${['fSiren','cSiret','cMail','fCont'].includes(k)?' placeholder="à compléter"':''}></label>`).join('');
+}
+
+function render(scope){
+  const c=calc();
+  if(scope!=='side'&&scope!=='doc'){renderFilters();renderCat()}
+  renderSide(c);renderCond(c);
+  $('doc').innerHTML=docHTML(c,S.doc);
+  document.querySelectorAll('[data-doc]').forEach(b=>b.classList.toggle('on',b.dataset.doc===S.doc));
+  document.body.classList.toggle('vend',S.vend);$('vend').checked=S.vend;
+  save();
+}
+
+function route(){
+  const v=['catalogue','conditions','documents'].includes(location.hash.slice(1))?location.hash.slice(1):'catalogue';
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('.steps a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  $('go').textContent=v==='catalogue'?'Conditions négociées →':'Voir le bon de commande';$('go').href=v==='catalogue'?'#conditions':'#documents';
+}
+
+document.addEventListener('click',e=>{
+  const fb=e.target.closest('[data-f]');if(fb){S.filter=fb.dataset.f;render();return}
+  const sb=e.target.closest('.stepper button');if(sb){const ref=sb.closest('.prod').dataset.ref;S.q[ref]=Math.max(0,(S.q[ref]||0)+(+sb.dataset.d));if(!S.q[ref])delete S.q[ref];
+    const y=sb.getBoundingClientRect().top;render();const nb=document.querySelector(`.prod[data-ref="${ref}"] .stepper button[data-d="${sb.dataset.d}"]`);if(nb){window.scrollBy(0,nb.getBoundingClientRect().top-y);nb.focus({preventScroll:true})}return}
+  const db=e.target.closest('[data-doc]');if(db){S.doc=db.dataset.doc;render('doc');return}
+});
+$('clear').addEventListener('click',()=>{S.q={};S.plv={pres:0,aff:0,affp:0};S.acompte=0;render()});
+$('rate').addEventListener('input',e=>{S.rate=+e.target.value;render('side')});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.name==='zone')S.zone=t.value;else if(t.name==='anim')S.anim=t.value;else if(t.name==='pay')S.pay=t.value;
+  else if(t.id==='visite')S.visite=t.checked;else if(t.id==='acompte')S.acompte=Math.max(0,+t.value||0);
+  else if(t.dataset.plv)S.plv[t.dataset.plv]=Math.max(0,Math.floor(+t.value||0));
+  else if(t.id==='vend')S.vend=t.checked;else return;
+  render('side')});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S.f[k]=e.target.value;if(k!=='date'||e.target.value)render('doc')}});
+
+function standalone(){
+  const c=calc(),title=(S.doc==='devis'?'Devis ':'Bon de commande ')+(S.doc==='devis'?S.f.num.replace(/^BC/,'DEV'):S.f.num);
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet"><style>body{margin:0;background:#eef3ec;font:13px/1.45 Jost,system-ui,sans-serif}.paper{background:#fff;width:794px;margin:24px auto;padding:48px 52px}.pr{display:block;margin:16px auto 0;padding:10px 20px;border-radius:99px;border:0;background:#5d7a5f;color:#fff;font:inherit;cursor:pointer}@page{size:A4;margin:0}@media print{body{background:#fff}.paper{margin:0;width:auto}.pr{display:none}}${$('docstyle').textContent}</style></head><body><button class="pr" onclick="print()">Imprimer / enregistrer en PDF</button><div class="paper"><div class="d">${docHTML(c,S.doc)}</div></div></body></html>`;
+}
+let dlr=null;
+(async()=>{try{dlr=await window.claude?.use?.('downloads')}catch(e){}})();
+$('dl').addEventListener('click',async()=>{
+  const name=(S.doc==='devis'?'Devis-':'Bon-de-commande-')+(S.f.cNom||'client').replace(/[^\wÀ-ÿ-]+/g,'-')+'.html';
+  const html=standalone();
+  try{
+    if(dlr){await dlr.save({filename:name,data:html});$('dlmsg').textContent='Fichier enregistré : ouvrez-le puis « Imprimer / enregistrer en PDF ».';return}
+    if(!window.claude){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();return}}
+    $('dlmsg').textContent='Téléchargement indisponible ici.';
+  }catch(err){$('dlmsg').textContent='Téléchargement annulé.'}
+});
+
+addEventListener('hashchange',route);
+renderForm();route();render();
+}
+</script>
+</body>
+</html>
