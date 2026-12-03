@@ -5,250 +5,210 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commande Louise Émoi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE work tool for a sales meeting, calm and artisanal like the brand
-   IDEA the brand's own professional catalogue, turned into an order pad, ending on a printed A4 document
-   PICTURE the real product photos as tappable cards, then the live discount ladder and the A4 bon de commande / devis
-   COLOUR white paper, deep sage ink, sage field, Calendula coral accent for what changes the price
-   TYPE Cormorant Garamond titles + Jost text (the catalogue's own faces)
-   LAYOUT laptop: catalogue grid left, sticky order panel right; phone: one column, slim sticky total bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141915);--ink:light-dark(#26302a,#e9eee9);--mute:light-dark(#66736a,#a3b0a6);--line:light-dark(#e3e8e2,#2c352e);--sage:light-dark(#5d7a5f,#9dbb9f);--field:light-dark(#eef3ec,#1c241e);--card:light-dark(#ffffff,#1a201b);--acc:light-dark(#d9653b,#f08a5d);--accbg:light-dark(#fdeee6,#3a2219)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE the brand's own professional catalogue: calm, airy, artisanal
+   IDEA the printed catalogue itself, with a quantity column added, ending on a matching A4 order form
+   PICTURE the catalogue tables with their real product thumbnails, then the A4 bon de commande / devis
+   COLOUR white paper, warm brown ink, beige rules, olive for purchase prices, peach for selected rows
+   TYPE Cormorant Garamond titles + Jost text, spaced capitals as in the catalogue
+   LAYOUT one centred column like a catalogue page; slim sticky bar with the running total */
+:root{color-scheme:light;--ink:#2b2622;--soft:#726f6d;--brown:#755f50;--olive:#5f6e52;--deep:#394442;--rule:#e4dacd;--rule2:#f0e9df;--peach:#fdf6f0}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(30px,3vw,40px)}
-h2{font-size:clamp(26px,3vw,34px)}
-h3{font-size:22px}
-button,input,select,textarea{font:inherit;color:inherit}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-.wrap{max-width:1300px;margin:0 auto}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;border-bottom:1px solid var(--line)}
-.logo{height:44px;width:auto}
-:root[data-theme=dark] .logo{filter:invert(1)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
-.top .who{flex:1 1 300px}.top .who h1{white-space:nowrap}
-.top .who p{margin:4px 0 0;color:var(--mute)}
-.steps{display:flex;flex-wrap:wrap;gap:8px}
-.steps a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--ink);white-space:nowrap}
-.steps a b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--field);font-weight:500;font-size:13px}
-.steps a.on{background:var(--sage);border-color:var(--sage);color:var(--bg)}
-.steps a.on b{background:var(--bg);color:var(--sage)}
-.mode{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:var(--mute)}
-.mode input{width:20px;height:20px;accent-color:var(--sage)}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
-@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
-.view{display:none}.view.on{display:block}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
-.chip{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer}
-.chip.on{border-color:var(--sage);background:var(--field);color:var(--sage);font-weight:500}
-.gamme{margin:28px 0 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;border-bottom:1px solid var(--line);padding-bottom:8px}
-.gamme span{color:var(--mute);font-size:14px;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.prod{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .2s,box-shadow .2s}
-.prod.sel{border-color:var(--sage);box-shadow:0 0 0 2px var(--sage) inset}
-.ph{aspect-ratio:4/3;background:#f6f4ef;display:grid;place-items:center;overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:cover}
-.ph .noimg{font-family:"Cormorant Garamond",serif;font-size:22px;color:#5d7a5f;text-align:center;padding:16px;line-height:1.1}
-.pb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.ref{font-size:13px;color:var(--mute)}
-.pn{font-family:"Cormorant Garamond",serif;font-size:22px;line-height:1.1}
-.act{font-size:14px;color:var(--mute);flex:1}
-.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--field);color:var(--sage);align-self:flex-start}
-.prices{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px dashed var(--line);padding-top:8px}
-.prices b{font-weight:500;font-size:16px;white-space:nowrap}
-.seller{color:var(--acc)}
-body:not(.vend) .seller{display:none!important}
-.stepper{display:flex;align-items:center;gap:8px;margin-top:4px}
-.stepper button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-size:20px;cursor:pointer}
-.stepper button:hover{border-color:var(--sage)}
-.stepper button:focus-visible,.chip:focus-visible,.steps a:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.stepper .q{flex:1;text-align:center;line-height:1.15}
-.stepper .q b{font-size:20px;font-weight:500;display:block}
-.stepper .q small{color:var(--mute);font-size:13px}
-.panel{position:sticky;top:12px;border:1px solid var(--line);border-radius:18px;background:var(--field);padding:20px;display:flex;flex-direction:column;gap:14px}
-@media(max-width:1000px){.panel{position:static}}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
-.kpis div{background:var(--card);border-radius:10px;padding:8px 4px}
-.kpis b{display:block;font-size:22px;font-weight:500}
-.kpis span{font-size:13px;color:var(--mute)}
-.ladder{display:grid;gap:6px}
-.rung{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid transparent;font-size:14px}
-.rung i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:12px}
-.rung.ok i{background:var(--sage);border-color:var(--sage);color:var(--bg)}
-.rung.cur{border-color:var(--acc)}
-.rung b{font-weight:500;white-space:nowrap}
-.hint{font-size:14px;background:var(--accbg);color:var(--ink);border-radius:10px;padding:10px 12px}
-.hint:empty{display:none}
-.meter{height:8px;border-radius:9px;background:var(--card);overflow:hidden}
-.meter span{display:block;height:100%;background:var(--sage);transition:width .3s}
-.sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+html,body{margin:0;background:#fff}
+body{color:var(--ink);font:300 16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+b,strong{font-weight:500}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+.page{max-width:920px;margin:0 auto;padding:0 max(4vw,16px)}
+.caps{text-transform:uppercase;letter-spacing:.22em;font-size:13px;font-weight:400}
+header.page{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:36px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.logo{height:46px;width:auto}
+header .caps{text-align:right;line-height:1.6}
+nav.page{display:flex;gap:28px;flex-wrap:wrap;padding-top:14px;padding-bottom:6px}
+nav a{color:var(--soft);text-decoration:none;padding:8px 0;border-bottom:1px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.view{display:none;padding-bottom:120px}.view.on{display:block}
+.cover{text-align:center;padding:36px 0 8px}
+.cover h1{font-size:clamp(34px,5vw,46px)}
+.cover .caps{margin-top:12px}
+.cover p{max-width:560px;margin:18px auto 0}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.pills span{border:1px solid var(--olive);color:var(--olive);border-radius:99px;padding:3px 14px;font-size:13px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-top:44px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.sec h2{font-size:30px}
+.sec span{color:var(--deep);font-size:14px;white-space:nowrap}
+table.cat{width:100%;border-collapse:collapse}
+.cat th{font-weight:500;font-size:12px;letter-spacing:.16em;text-align:left;padding:12px 8px;border-bottom:1px solid var(--rule)}
+.cat td{padding:9px 8px;border-bottom:1px solid var(--rule2);vertical-align:middle}
+.cat .n{text-align:right;white-space:nowrap}
+.cat .grp td{color:var(--brown);padding-top:14px;padding-bottom:8px;border-bottom:1px solid var(--rule2)}
+.cat tr.sel td{background:var(--peach)}
+.th{width:52px}
+.th i{display:block;width:44px;height:44px;border-radius:8px;background:var(--peach);overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover}
+.ref{font-size:14px;color:var(--soft);white-space:nowrap}
+.pn{font-weight:400}
+.pn small{display:none;color:var(--soft);font-size:13px;font-weight:300}
+.act{color:var(--ink)}
+.buy{color:var(--olive)}
+.qty{display:inline-flex;align-items:center;gap:4px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:#fff;cursor:pointer;font-size:18px;line-height:1;color:var(--brown)}
+.qty button:hover{border-color:var(--brown)}
+.qty input{width:40px;height:34px;border:0;background:transparent;text-align:center;font-size:16px;-moz-appearance:textfield}
+.qty input::-webkit-inner-spin-button{display:none}
+@media(max-width:700px){.c-ref,.c-act,.c-pvc{display:none}.pn small{display:block}.cat th,.cat td{padding-left:4px;padding-right:4px}.th{width:44px}.th i{width:38px;height:38px}.qty{gap:0}.qty button{width:30px;height:30px;font-size:16px}.qty input{width:28px}}
+@media(max-width:600px){.bar #clear{display:none}.bar .t{font-size:14px}}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--soft);border-top:1px solid var(--rule);margin-top:40px;padding-top:12px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(255,255,255,.96);border-top:1px solid var(--rule)}
+.bar .page{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+.bar .t{font-size:15px}
+.bar .t b{font-size:18px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--olive);background:var(--olive);color:#fff;text-decoration:none;cursor:pointer;white-space:nowrap;font-weight:400}
+.btn.ghost{background:#fff;color:var(--olive)}
+.block{padding:26px 0;border-bottom:1px solid var(--rule2)}
+.block h3{font-size:24px;margin-bottom:12px}
+.block p{margin:8px 0 0;color:var(--soft);font-size:15px}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.row input[type=radio],.row input[type=checkbox]{width:18px;height:18px;accent-color:var(--olive);flex:none;margin:0}
+.row span{flex:1}
+.row em{font-style:normal;color:var(--soft);white-space:nowrap}
+.row em.off{color:var(--olive)}
+.field{width:84px;height:40px;padding:4px 10px;border:1px solid var(--rule);border-radius:8px;text-align:right;font-size:16px;background:#fff}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;margin:0}
 .sum dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.sum dt.minus+dd{color:var(--acc)}
-.sum .tot{font-weight:600;font-size:18px;border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
-.big{font-family:"Cormorant Garamond",serif;font-size:clamp(36px,4vw,48px);line-height:1}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--sage);background:var(--sage);color:var(--bg);cursor:pointer;text-decoration:none;font-weight:500}
-.btn.ghost{background:transparent;color:var(--sage)}
-.lines{list-style:none;margin:0;padding:0;font-size:14px;max-height:220px;overflow:auto}
-.lines li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dotted var(--line)}
-.lines li span:last-child{white-space:nowrap}
-.cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
-.box{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--card);display:flex;flex-direction:column;gap:10px}
-.box p{margin:0;font-size:15px;color:var(--mute)}
-.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
-.opt input[type=radio],.opt input[type=checkbox]{width:20px;height:20px;accent-color:var(--sage);flex:none}
-.opt span{flex:1}
-.opt em{font-style:normal;white-space:nowrap;color:var(--mute)}
-.opt.free em{color:var(--sage);font-weight:500}
-input[type=range]{width:100%;accent-color:var(--acc);height:32px}
-.rate{display:flex;align-items:baseline;justify-content:space-between}
-.rate b{font-family:"Cormorant Garamond",serif;font-size:44px;font-weight:500;color:var(--acc)}
-.num{width:72px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;text-align:right}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 16px}
-.form label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
-.form input,.form textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
-.doctabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0}
-.doctabs .sp{flex:1}
-.msg{font-size:14px;color:var(--mute)}
-.paperwrap{background:var(--field);border-radius:18px;padding:clamp(8px,3vw,32px);overflow-x:auto}
-.paper{background:#fff;color:#26302a;width:min(794px,100%);min-width:660px;margin:0 auto;padding:clamp(28px,4vw,48px);box-shadow:0 1px 3px rgba(0,0,0,.12);font:13px/1.45 Jost,system-ui,sans-serif}
+.sum .m{color:var(--olive)}
+.sum .g{font-weight:500;font-size:18px;border-top:1px solid var(--ink);padding-top:8px;margin-top:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px;margin-top:6px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
+.form input{height:44px;padding:6px 10px;border:1px solid var(--rule);border-radius:8px;font-size:16px;font-weight:300;background:#fff}
+details summary{cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:24px;list-style-position:inside}
+.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:24px 0 16px}
+.tabs .sp{flex:1}
+.tab{background:none;border:0;border-bottom:1px solid transparent;padding:8px 0;margin-right:16px;cursor:pointer;color:var(--soft);font-size:16px}
+.tab.on{color:var(--ink);border-color:var(--ink)}
+.msg{font-size:14px;color:var(--soft)}
+.paperwrap{overflow-x:auto;border:1px solid var(--rule2);border-radius:4px}
+.paper{width:794px;max-width:none;margin:0 auto;padding:48px 52px;background:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:600px){.kpis b{font-size:18px}.bar.bar{display:flex}}
-.bar{display:none;position:sticky;bottom:0;z-index:5;background:var(--sage);color:var(--bg);padding:10px 16px;justify-content:space-between;align-items:center;gap:12px}
-.bar a{color:var(--bg);font-weight:500}
 </style>
 <style id="docstyle">
-.d{color:#26302a}
-.d h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;margin:0}
-.d .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #5d7a5f;padding-bottom:14px}
-.d .hd img{height:42px}
-.d .hd .r{text-align:right}
-.d .hd .r div{color:#66736a}
-.d .parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
-.d .parties div{border:1px solid #e3e8e2;border-radius:8px;padding:10px 12px}
-.d .parties b{display:block;font-size:11px;color:#5d7a5f;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
-.d table{width:100%;border-collapse:collapse;margin:10px 0}
-.d th{background:#eef3ec;color:#3d5440;font-weight:500;text-align:left;padding:6px;font-size:11.5px}
-.d td{padding:5px 6px;border-bottom:1px solid #e3e8e2;vertical-align:top}
-.d .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.d .tots{display:grid;grid-template-columns:1fr 290px;gap:20px;align-items:start}
-.d .tots table td{border:0;padding:3px 6px}
-.d .tots .g td{border-top:1px solid #26302a;font-weight:600;font-size:14px}
-.d .tots .m td{color:#b4512c}
-.d .info{border:1px solid #e3e8e2;border-radius:8px;padding:10px 12px;font-size:12px}
-.d .info p{margin:0 0 4px}
-.d .info b{color:#3d5440;font-weight:500}
-.d .sign{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
-.d .sign div{border:1px solid #e3e8e2;border-radius:8px;height:96px;padding:8px 10px;font-size:12px;color:#66736a}
-.d .cgv{margin-top:12px;font-size:12px}
-.d .foot{margin-top:16px;font-size:10.5px;color:#66736a;border-top:1px solid #e3e8e2;padding-top:8px}
-.d .sub td{color:#66736a;font-size:11.5px}
+.d{color:#2b2622;font:300 12.5px/1.5 Jost,system-ui,sans-serif}
+.d b{font-weight:500}
+.d .hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid #e4dacd}
+.d .hd img{height:40px}
+.d .cp{text-transform:uppercase;letter-spacing:.22em;font-size:10.5px;text-align:right;line-height:1.7}
+.d h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:32px;margin:22px 0 2px}
+.d .meta{color:#726f6d}
+.d .parties{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:22px 0 8px}
+.d .lab{text-transform:uppercase;letter-spacing:.18em;font-size:10px;color:#755f50;margin-bottom:6px;border-bottom:1px solid #f0e9df;padding-bottom:4px}
+.d table{width:100%;border-collapse:collapse}
+.d .lines th{text-transform:uppercase;letter-spacing:.14em;font-size:9.5px;font-weight:500;text-align:left;padding:14px 5px 8px;border-bottom:1px solid #e4dacd}
+.d .lines td{padding:7px 5px;border-bottom:1px solid #f0e9df;vertical-align:top}
+.d .n{text-align:right;white-space:nowrap}
+.d .o{color:#5f6e52}
+.d .sub td{color:#726f6d}
+.d .bot{display:grid;grid-template-columns:1fr 270px;gap:32px;margin-top:18px}
+.d .bot p{margin:0 0 5px}
+.d .tot td{padding:3px 0}
+.d .tot .m td{color:#5f6e52}
+.d .tot .g td{border-top:1px solid #2b2622;padding-top:7px;font-weight:500;font-size:14px}
+.d .cgv{margin-top:20px}
+.d .sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:10px}
+.d .sign div{border-top:1px solid #e4dacd;height:96px;padding-top:6px;color:#726f6d}
+.d .foot{margin-top:14px;padding-top:8px;border-top:1px solid #e4dacd;font-size:9.5px;color:#726f6d;display:flex;justify-content:space-between;gap:16px}
 </style>
 </head>
-<body class="vend">
-<header class="band top">
+<body>
+<header class="page">
   <img class="logo" alt="Louise émoi" src="__LOGO__">
-  <div class="who">
-    <h1>Commande professionnelle</h1>
-    <p>Pharmacie Saint-Étienne, Toulouse · Tarifs pharmacies 2026</p>
-  </div>
-  <nav class="steps" aria-label="Étapes">
-    <a href="#catalogue" data-v="catalogue"><b>1</b>Catalogue</a>
-    <a href="#conditions" data-v="conditions"><b>2</b>Conditions négociées</a>
-    <a href="#documents" data-v="documents"><b>3</b>Bon de commande &amp; devis</a>
-  </nav>
-  <label class="mode" title="Masque les infos internes (marges, remise maximale) quand vous partagez l'écran avec la pharmacie"><input type="checkbox" id="vend" checked> Mode vendeur</label>
+  <div class="caps">Catalogue professionnel<br>Pharmacies</div>
 </header>
+<nav class="page caps" aria-label="Étapes">
+  <a href="#catalogue" data-v="catalogue">Catalogue</a>
+  <a href="#commande" data-v="commande">Commande</a>
+  <a href="#documents" data-v="documents">Bon de commande · Devis</a>
+</nav>
 
-<main class="band wrap layout">
-<div>
+<main class="page">
   <section class="view" id="v-catalogue">
-    <h2>Choisissez les références</h2>
-    <p class="msg">Commande au carton, par référence. Les cartons et prix viennent du catalogue professionnel. La sélection de départ est un exemple : « Vider » pour repartir de zéro.</p>
-    <div class="filters" id="filters"></div>
+    <div class="cover">
+      <h1>Catalogue professionnel</h1>
+      <div class="caps">Pharmacies · Tarifs 2026</div>
+      <p>Savonnerie artisanale créée en 2010 à Vielmur-sur-Agout, dans le Tarn. Savons saponifiés à froid et fouettés à la main, soins solides pour toutes les peaux, des plus sensibles aux plus exigeantes.</p>
+      <div class="pills"><span>Nature &amp; Progrès</span><span>Cosmos Organic</span><span>Sans huile de palme</span><span>Saponification à froid</span><span>Surgras 8 %</span><span>Fait main dans le Tarn</span></div>
+    </div>
     <div id="cat"></div>
+    <div class="foot"><span>Louise Émoi · Vielmur-sur-Agout (81)</span><span>Prix de vente conseillés en TTC (TVA 20 %) · Prix d'achat pharmacie en HT</span></div>
   </section>
 
-  <section class="view" id="v-conditions">
-    <h2>Conditions négociées</h2>
-    <p class="msg">Les paliers de remise, le franco et la PLV se calculent seuls à partir de la commande. Vous gardez la main sur ce qui se négocie.</p>
-    <div class="cond">
-      <div class="box">
-        <h3>Remise quantitative</h3>
-        <div class="rate"><span id="tierName">—</span><b id="rateTxt">0 %</b></div>
-        <input type="range" id="rate" min="0" max="15" step="0.5" value="5" aria-label="Taux de remise accordé">
-        <p id="rateHelp"></p>
-        <p class="seller">Donnant-donnant : n'accordez le haut de la fourchette qu'en échange d'une contrepartie (plus de références, paiement comptant, mise en avant en vitrine).</p>
-      </div>
-      <div class="box">
-        <h3>Livraison</h3>
-        <label class="opt"><input type="radio" name="zone" value="tls" checked><span>Toulouse et agglomération, par l'équipe Louise Émoi</span><em>48 h</em></label>
-        <label class="opt"><input type="radio" name="zone" value="fr"><span>Reste de la France, par transporteur</span><em>72 h</em></label>
-        <div class="meter" aria-hidden="true"><span id="francoBar"></span></div>
-        <p id="francoTxt"></p>
-      </div>
-      <div class="box">
-        <h3>PLV</h3>
-        <p id="plvTxt"></p>
-        <div id="plvOpts"></div>
-      </div>
-      <div class="box">
-        <h3>Services</h3>
-        <label class="opt"><input type="radio" name="anim" value="0" checked><span>Pas d'animation</span><em>—</em></label>
-        <label class="opt"><input type="radio" name="anim" value="1"><span>Animation conseil en pharmacie (½ journée)</span><em>100,00 € HT</em></label>
-        <label class="opt free"><input type="radio" name="anim" value="2"><span>Animation offerte <span class="seller">(dernier recours)</span></span><em>Offerte</em></label>
-        <label class="opt free"><input type="checkbox" id="visite" checked><span>Visite de l'atelier de Vielmur-sur-Agout pour l'équipe</span><em>Offerte</em></label>
-      </div>
-      <div class="box">
-        <h3>Paiement</h3>
-        <label class="opt"><input type="radio" name="pay" value="30" checked><span>30 jours fin de mois</span><em id="echTxt"></em></label>
-        <label class="opt"><input type="radio" name="pay" value="cpt"><span>Comptant, escompte 2 %</span><em id="escTxt"></em></label>
-        <label class="opt"><span>Acompte versé à la commande</span><input class="num" type="number" id="acompte" min="0" step="10" value="0" aria-label="Acompte en euros"><em>€</em></label>
-      </div>
+  <section class="view" id="v-commande">
+    <div class="sec"><h2>Votre commande</h2><span><span id="recapTop"></span> · <button class="tab" id="clear2" style="margin:0;padding:0;font-size:14px">Vider</button></span></div>
+    <div class="block">
+      <h3>Remise</h3>
+      <label class="row"><span>Remise commerciale accordée sur les produits</span><input class="field" type="number" id="rate" min="0" max="15" step="0.5" value="0" aria-label="Remise en pourcentage"><em>%</em></label>
+    </div>
+    <div class="block">
+      <h3>Livraison</h3>
+      <label class="row"><input type="radio" name="zone" value="tls"><span>Toulouse et agglomération, par l'équipe Louise Émoi</span><em>48 h</em></label>
+      <label class="row"><input type="radio" name="zone" value="fr"><span>Reste de la France, par transporteur</span><em>72 h</em></label>
+      <p id="portTxt"></p>
+    </div>
+    <div class="block">
+      <h3>PLV</h3>
+      <div id="plv"></div>
+    </div>
+    <div class="block">
+      <h3>Services</h3>
+      <label class="row"><input type="radio" name="anim" value="0"><span>Sans animation</span><em></em></label>
+      <label class="row"><input type="radio" name="anim" value="1"><span>Animation conseil en pharmacie, une demi-journée</span><em>100,00 € HT</em></label>
+      <label class="row"><input type="radio" name="anim" value="2"><span>Animation conseil en pharmacie, une demi-journée</span><em class="off">Offerte</em></label>
+      <label class="row"><input type="checkbox" id="visite"><span>Visite de l'atelier de Vielmur-sur-Agout pour l'équipe</span><em class="off">Offerte</em></label>
+    </div>
+    <div class="block">
+      <h3>Paiement</h3>
+      <label class="row"><input type="radio" name="pay" value="30"><span>30 jours fin de mois</span><em id="echTxt"></em></label>
+      <label class="row"><input type="radio" name="pay" value="cpt"><span>Comptant, escompte de 2 %</span><em></em></label>
+      <label class="row"><span>Acompte versé à la commande</span><input class="field" type="number" id="acompte" min="0" step="10" value="0" aria-label="Acompte en euros"><em>€</em></label>
+    </div>
+    <div class="block" style="border:0">
+      <h3>Montant</h3>
+      <dl class="sum" id="sum"></dl>
     </div>
   </section>
 
   <section class="view" id="v-documents">
-    <h2>Bon de commande &amp; devis</h2>
-    <div class="box" style="margin-top:16px">
-      <h3>Informations des deux parties</h3>
+    <details class="block" id="coord">
+      <summary>Coordonnées</summary>
       <div class="form" id="form"></div>
-    </div>
-    <div class="doctabs">
-      <button class="chip on" data-doc="bc">Bon de commande</button>
-      <button class="chip" data-doc="devis">Devis</button>
+    </details>
+    <div class="tabs">
+      <button class="tab" data-doc="bc">Bon de commande</button>
+      <button class="tab" data-doc="devis">Devis</button>
       <span class="sp"></span>
-      <button class="btn" id="dl">Télécharger pour imprimer</button>
-      <span class="msg" id="dlmsg"></span>
+      <button class="btn ghost" id="dl">Télécharger pour imprimer</button>
     </div>
+    <p class="msg" id="dlmsg"></p>
     <div class="paperwrap"><div class="paper"><div class="d" id="doc"></div></div></div>
   </section>
-</div>
-
-<aside class="panel" aria-label="Récapitulatif">
-  <div class="kpis"><div><b id="kRefs">0</b><span>références</span></div><div><b id="kCart">0</b><span>cartons</span></div><div><b id="kUnits">0</b><span>unités</span></div></div>
-  <div class="ladder" id="ladder"></div>
-  <div class="hint" id="hint"></div>
-  <ul class="lines" id="lines"></ul>
-  <dl class="sum" id="sum"></dl>
-  <div><span class="msg">Net à payer TTC</span><div class="big" id="bigTot">0,00 €</div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#documents" id="go">Voir le bon de commande</a><button class="btn ghost" id="clear">Vider</button></div>
-</aside>
 </main>
-<div class="bar"><span>Net TTC <b id="barTot">0,00 €</b></span><a href="#documents">Bon de commande →</a></div>
+
+<div class="bar"><div class="page">
+  <span class="t" id="barTxt"></span>
+  <span style="display:flex;gap:8px"><button class="btn ghost" id="clear">Vider</button><a class="btn" id="next" href="#commande">Commande</a></span>
+</div></div>
 
 <script>
 {
 const IMG=__IMGS__;
 const G=[
- {id:'SAV',name:'Savons · 100 g',per:12,unit:'savon'},
- {id:'SHA',name:'Shampoings solides',per:6,unit:'shampoing'},
- {id:'DEO',name:'Déodorants solides · 50 g',per:6,unit:'déodorant'},
- {id:'BAU',name:'Baumes · 15 ml',per:6,unit:'baume'},
- {id:'DEN',name:'Dentifrice en pastilles',per:12,unit:'boîte'},
- {id:'LIQ',name:'Savon liquide · 500 ml',per:6,unit:'flacon'}];
+ {id:'SAV',name:'Savons · 100 g',short:'Savon',per:12,col:'Actifs principaux'},
+ {id:'SHA',name:'Shampoings solides',short:'Shampoing solide',per:6,col:'Usage'},
+ {id:'DEO',name:'Déodorants solides · 50 g',short:'Déodorant solide',per:6,col:'Particularité'},
+ {id:'BAU',name:'Baumes',short:'Baume',per:6,col:'Usage'},
+ {id:'DEN',name:'Hygiène bucco-dentaire et corps',short:'Dentifrice',per:12,col:'Format'},
+ {id:'LIQ',name:'',short:'Savon liquide',per:6,col:'Format'}];
 const P=[
  ['SAV-01','SAV','Fraîcheur de Menthe','Menthe, thé vert','Peaux normales',5.30,3.67,0],
  ['SAV-02','SAV','Douce France','Lavandin, macadamia (exfoliant)','Peaux normales',5.30,3.67,1],
@@ -264,208 +224,170 @@ const P=[
  ['SAV-12','SAV',"Secret d'Argan",'Argan','Peaux matures',5.30,3.67,11],
  ['SAV-13','SAV','Immortelle','Immortelle, abricot','Peaux matures',4.80,3.33,12],
  ['SAV-14','SAV','Chanvre','Chanvre · corps, cheveux et barbe','Hommes',5.30,3.67,13],
- ['SHA-01','SHA','Le Nourrissant','Cheveux secs et abîmés (argile rose)','Cheveux',8.60,5.96,14],
- ['SHA-02','SHA',"L'Équilibrant",'Cuir chevelu gras','Cheveux',8.60,5.96,15],
- ['SHA-03','SHA',"L'Alexandrin",'Tous types de cheveux (nigelle, menthe poivrée)','Cheveux',8.60,5.96,16],
- ['DEO-01','DEO','Peaux sensibles','Sans huile essentielle','Déodorants',10.90,7.55,17],
- ['DEO-02','DEO','Citron & Patchouli','Sans bicarbonate','Déodorants',10.90,7.55,18],
- ['DEO-03','DEO','Géranium & Palmarosa','Parfum floral','Déodorants',10.90,7.55,19],
- ['DEO-04','DEO','Menthe & Tea tree','Parfum frais','Déodorants',10.90,7.55,20],
- ['BAU-01','BAU','Baume Calendula','Peaux irritées, sensibles','Peaux sèches et sensibles',15.00,10.39,21],
- ['BAU-02','BAU','Baume Immortelle Réparateur','Peaux matures ou sèches, massages','Peaux matures',11.90,8.26,22],
- ['DEN-01','DEN','Dentifrice en pastilles Menthe','Boîte de 40 pastilles','Hygiène',4.40,3.05,23],
- ['LIQ-01','LIQ',"Savon liquide Fleur d'Agrumes",'500 ml, tous types de peau','Hygiène',11.95,8.28,-1]
+ ['SHA-01','SHA','Le Nourrissant','Cheveux secs et abîmés (argile rose)','',8.60,5.96,14],
+ ['SHA-02','SHA',"L'Équilibrant",'Cuir chevelu gras','',8.60,5.96,15],
+ ['SHA-03','SHA',"L'Alexandrin",'Tous types de cheveux (nigelle, menthe poivrée)','',8.60,5.96,16],
+ ['DEO-01','DEO','Peaux sensibles','Sans huile essentielle','',10.90,7.55,17],
+ ['DEO-02','DEO','Citron & Patchouli','Sans bicarbonate','',10.90,7.55,18],
+ ['DEO-03','DEO','Géranium & Palmarosa','Parfum floral','',10.90,7.55,19],
+ ['DEO-04','DEO','Menthe & Tea tree','Parfum frais','',10.90,7.55,20],
+ ['BAU-01','BAU','Baume Calendula · 15 ml','Peaux irritées, sensibles','',15.00,10.39,21],
+ ['BAU-02','BAU','Baume Immortelle Réparateur · 15 ml','Peaux matures ou sèches, massages','',11.90,8.26,22],
+ ['DEN-01','DEN','Dentifrice en pastilles Menthe','Boîte de 40 pastilles · carton de 12 : 36,60 € HT','',4.40,3.05,23],
+ ['LIQ-01','LIQ',"Savon liquide Fleur d'Agrumes",'500 ml, tous types de peau · carton de 6 : 49,68 € HT','',11.95,8.28,-1]
 ].map(a=>({ref:a[0],g:a[1],name:a[2],act:a[3],peau:a[4],pvc:a[5],ht:a[6],img:a[7]}));
 const GM=Object.fromEntries(G.map(g=>[g.id,g]));
-const TVA=0.20,FRANCO=250,PORT=5,ESC=0.02;
+const TVA=.20,FRANCO=250,PORT=5,ESC=.02;
 const PLV=[{id:'pres',name:'Présentoir en bois',pu:40,free:48},{id:'aff',name:'Affiche',pu:10,free:24},{id:'affp',name:'Affiche produit',pu:3,free:24}];
-const FIELDS=[['fNom','Fournisseur','Louise Émoi'],['fAdr','Adresse fournisseur','Atelier, 81570 Vielmur-sur-Agout'],['fSiren','SIREN / RCS fournisseur',''],['fCont','Commerciaux',''],
- ['cNom','Client','Pharmacie Saint-Étienne'],['cCont','Contact client','Frédérique Guesdon'],['cAdr','Adresse client','Centre-ville, près de la cathédrale, 31000 Toulouse'],['cSiret','SIRET client',''],['cMail','E-mail / téléphone client',''],
+const FIELDS=[['fNom','Fournisseur','Louise Émoi'],['fAdr','Adresse','Atelier, 81570 Vielmur-sur-Agout'],['fSiren','SIREN / RCS',''],['fCont','Commerciaux',''],
+ ['cNom','Client','Pharmacie Saint-Étienne'],['cCont','Contact','Frédérique Guesdon'],['cAdr','Adresse client','Centre-ville, près de la cathédrale, 31000 Toulouse'],['cSiret','SIRET client',''],['cMail','E-mail / téléphone client',''],
  ['num','N° de commande',''],['date','Date','']];
-const today=new Date();
-const pad=n=>String(n).padStart(2,'0');
+const today=new Date(),pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const fr=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
 const eur=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const pct=v=>String(v).replace('.',',')+' %';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r2=v=>Math.round(v*100)/100;
 const $=id=>document.getElementById(id);
 
-const EX={'SAV-07':2,'SAV-09':1,'SAV-04':1,'SAV-11':1,'BAU-02':1,'BAU-01':1,'DEO-01':1};
-let S={q:{...EX},rate:7,zone:'tls',anim:'0',visite:true,pay:'30',acompte:0,plv:{pres:0,aff:0,affp:0},f:{},filter:'Tout',doc:'bc',vend:true};
-try{const s=JSON.parse(localStorage.getItem('le-bdc')||'null');if(s)S={...S,...s}}catch(e){}
+let S={q:{'SAV-07':2,'SAV-09':1,'SAV-04':1,'SAV-11':1,'BAU-02':1,'BAU-01':1,'DEO-01':1},rate:0,zone:'tls',anim:'0',visite:true,pay:'30',acompte:0,plv:{pres:0,aff:0,affp:0},f:{},doc:'bc'};
+try{const s=JSON.parse(localStorage.getItem('le-commande')||'null');if(s)S={...S,...s}}catch(e){}
 FIELDS.forEach(([k,,v])=>{if(S.f[k]===undefined)S.f[k]=v});
 if(!S.f.num)S.f.num='BC-'+today.getFullYear()+pad(today.getMonth()+1)+pad(today.getDate())+'-001';
 if(!S.f.date)S.f.date=ymd(today);
-const save=()=>{try{localStorage.setItem('le-bdc',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('le-commande',JSON.stringify(S))}catch(e){}};
 
 function calc(){
   const items=P.filter(p=>S.q[p.ref]>0).map(p=>{const per=GM[p.g].per,c=S.q[p.ref],u=c*per;return {...p,c,per,u,tot:r2(u*p.ht)}});
   const refs=items.length,cart=items.reduce((a,b)=>a+b.c,0),units=items.reduce((a,b)=>a+b.u,0);
-  let tier=0,min=0,max=0;
-  if(refs>10&&cart>=12){tier=3;min=5;max=15}else if(refs>=6&&cart>=8){tier=2;min=5;max=10}else if(refs>=4){tier=1;min=5;max=5}
-  const rate=tier?Math.min(max,Math.max(min,S.rate)):0;
-  const brut=r2(items.reduce((a,b)=>a+b.tot,0));
-  const rem=r2(brut*rate/100);
-  const netProd=r2(brut-rem);
-  const plv=PLV.map(x=>{const q=S.plv[x.id]||0,free=units>=x.free;return {...x,q,free,tot:free?0:r2(q*x.pu)}});
-  const plvTot=r2(plv.reduce((a,b)=>a+b.tot,0));
-  const anim=S.anim==='1'?100:0;
-  const netCom=r2(netProd+plvTot+anim);
-  const escompte=S.pay==='cpt'?r2(netCom*ESC):0;
-  const netFin=r2(netCom-escompte);
-  const franco=netProd>=FRANCO;
-  const port=franco?0:r2(cart*PORT);
-  const netHT=r2(netFin+port);
-  const tva=r2(netHT*TVA);
-  const ttc=r2(netHT+tva);
+  const rate=Math.min(15,Math.max(0,+S.rate||0));
+  const brut=r2(items.reduce((a,b)=>a+b.tot,0)),rem=r2(brut*rate/100),netProd=r2(brut-rem);
+  const plv=PLV.map(x=>{const free=units>=x.free,q=S.plv[x.id]||0;return {...x,q,free,tot:free?0:r2(q*x.pu)}});
+  const plvTot=r2(plv.reduce((a,b)=>a+b.tot,0)),anim=S.anim==='1'?100:0;
+  const netCom=r2(netProd+plvTot+anim),escompte=S.pay==='cpt'?r2(netCom*ESC):0,netFin=r2(netCom-escompte);
+  const franco=netProd>=FRANCO,port=franco?0:r2(cart*PORT),netHT=r2(netFin+port),tva=r2(netHT*TVA),ttc=r2(netHT+tva);
   const acompte=Math.min(ttc,Math.max(0,+S.acompte||0));
-  const od=new Date(S.f.date+'T12:00:00');
-  const d30=new Date(od);d30.setDate(d30.getDate()+30);
+  const od=new Date(S.f.date+'T12:00:00'),d30=new Date(od);d30.setDate(d30.getDate()+30);
   const ech=new Date(d30.getFullYear(),d30.getMonth()+1,0);
   const liv=new Date(od);let add=S.zone==='tls'?2:3;while(add>0){liv.setDate(liv.getDate()+1);if(liv.getDay()%6)add--}
-  return {items,refs,cart,units,tier,min,max,rate,brut,rem,netProd,plv,plvTot,anim,netCom,escompte,netFin,franco,port,netHT,tva,ttc,acompte,ech,liv,od};
+  return {items,refs,cart,units,rate,brut,rem,netProd,plv,plvTot,anim,netCom,escompte,netFin,franco,port,netHT,tva,ttc,acompte,ech,liv,od};
 }
 
-const peaux=['Tout',...new Set(P.map(p=>p.peau))];
-function renderFilters(){$('filters').innerHTML=peaux.map(p=>`<button class="chip${S.filter===p?' on':''}" data-f="${esc(p)}">${esc(p)}</button>`).join('')}
-function card(p){
-  const g=GM[p.g],q=S.q[p.ref]||0,pvcHT=p.pvc/(1+TVA),m=pvcHT-p.ht;
-  const ph=p.img>=0?`<img src="${IMG['i'+p.img]}" alt="${esc(p.name)}" loading="lazy">`:`<div class="noimg">Savon liquide<br>Fleur d'Agrumes<br><small>500 ml</small></div>`;
-  return `<article class="prod${q?' sel':''}" data-ref="${p.ref}"><div class="ph">${ph}</div><div class="pb">
-  <span class="ref">${p.ref}</span><span class="pn">${esc(p.name)}</span><span class="act">${esc(p.act)}</span><span class="tag">${esc(p.peau)}</span>
-  <div class="prices"><span>PVC TTC<br><b>${eur(p.pvc)}</b></span><span style="text-align:right">Achat HT<br><b>${eur(p.ht)}</b></span></div>
-  <div class="prices seller"><span>Marge pharmacie / unité</span><b>${eur(m)}</b></div>
-  <div class="stepper"><button data-d="-1" aria-label="Retirer un carton">−</button><span class="q"><b>${q}</b><small>carton${q>1?'s':''} · ${q*g.per} ${g.unit}${q*g.per>1?'s':''}</small></span><button data-d="1" aria-label="Ajouter un carton">+</button></div>
-  <span class="ref">Carton de ${g.per} · ${eur(g.per*p.ht)} HT</span></div></article>`;
+function row(p){
+  const q=S.q[p.ref]||0;
+  return `<tr data-ref="${p.ref}"${q?' class="sel"':''}><td class="th"><i>${p.img>=0?`<img src="${IMG['i'+p.img]}" alt="">`:''}</i></td>
+  <td class="c-ref ref">${p.ref}</td><td class="pn">${esc(p.name)}<small>${p.ref} · ${esc(p.act)}</small></td><td class="c-act act">${esc(p.act)}</td>
+  <td class="c-pvc n">${eur(p.pvc)}</td><td class="n buy">${eur(p.ht)}</td>
+  <td class="n"><span class="qty"><button data-d="-1" aria-label="Retirer un carton de ${esc(p.name)}">−</button><input type="number" min="0" step="1" value="${q}" aria-label="Cartons de ${esc(p.name)}"><button data-d="1" aria-label="Ajouter un carton de ${esc(p.name)}">+</button></span></td></tr>`;
 }
 function renderCat(){
-  const list=P.filter(p=>S.filter==='Tout'||p.peau===S.filter);
-  $('cat').innerHTML=G.map(g=>{const ps=list.filter(p=>p.g===g.id);if(!ps.length)return '';
-    return `<div class="gamme"><h3>${g.name}</h3><span>Carton de ${g.per}</span></div><div class="grid">${ps.map(card).join('')}</div>`}).join('');
-}
-
-function renderSide(c){
-  $('kRefs').textContent=c.refs;$('kCart').textContent=c.cart;$('kUnits').textContent=c.units;
-  const rungs=[[1,'4 références, 1 carton de chaque','5 %'],[2,'6 références, 8 cartons','5 à 10 %'],[3,'Plus de 10 références, 12 cartons','jusqu\'à 15 %']];
-  $('ladder').innerHTML=rungs.map(([t,l,v])=>`<div class="rung${c.tier>=t?' ok':''}${c.tier===t?' cur':''}"><i>${c.tier>=t?'✓':t}</i><span>${l}</span><b>${v}</b></div>`).join('');
+  const head=g=>`<thead><tr class="caps"><th class="th"></th><th class="c-ref">Réf.</th><th>Produit</th><th class="c-act">${g.col}</th><th class="c-pvc n">PVC TTC</th><th class="n">Achat HT</th><th class="n">Cartons</th></tr></thead>`;
   let h='';
-  if(c.tier===0)h=`Encore ${4-c.refs} référence${4-c.refs>1?'s':''} pour débloquer 5 % de remise.`;
-  else if(c.tier===1){const r=Math.max(0,6-c.refs),k=Math.max(0,8-c.cart);h=`Palier suivant (jusqu'à 10 %) : ${[r?r+' référence'+(r>1?'s':''):'',k?k+' carton'+(k>1?'s':''):''].filter(Boolean).join(' et ')} de plus.`}
-  else if(c.tier===2){const r=Math.max(0,11-c.refs),k=Math.max(0,12-c.cart);h=`Palier suivant (jusqu'à 15 %) : ${[r?r+' référence'+(r>1?'s':''):'',k?k+' carton'+(k>1?'s':''):''].filter(Boolean).join(' et ')} de plus.`}
-  if(!c.franco&&c.cart)h+=` Franco de port dans ${eur(FRANCO-c.netProd)} HT.`;
-  $('hint').textContent=h.trim();
-  $('lines').innerHTML=c.items.map(i=>`<li><span>${i.c} × ${esc(i.name)}</span><span>${eur(i.tot)}</span></li>`).join('')||'<li><span>Aucun produit</span><span></span></li>';
-  const rows=[['Montant brut HT',c.brut],[`Remise ${String(c.rate).replace('.',',')} %`,-c.rem,'minus'],['Net commercial HT',c.netCom]];
-  if(c.escompte)rows.push(['Escompte 2 %',-c.escompte,'minus'],['Net financier HT',c.netFin]);
-  rows.push([c.franco?'Port (franco)':`Port ${c.cart} × 5 €`,c.port],['Net HT',c.netHT],['TVA 20 %',c.tva],['Net à payer TTC',c.ttc,'tot']);
-  $('sum').innerHTML=rows.map(([l,v,k])=>`<dt class="${k||''}">${l}</dt><dd class="${k||''}">${eur(v)}</dd>`).join('');
-  $('bigTot').textContent=eur(c.ttc);$('barTot').textContent=eur(c.ttc);
-}
-
-function renderCond(c){
-  const names=['Pas encore de remise','Palier 1','Palier 2 · négociable','Palier 3 · négociable'];
-  $('tierName').textContent=names[c.tier];
-  $('rateTxt').textContent=String(c.rate).replace('.',',')+' %';
-  const r=$('rate');r.min=c.min;r.max=c.max;r.value=c.rate;r.disabled=c.tier<2;
-  $('rateHelp').textContent=c.tier===0?'Il faut au moins 4 références (1 carton chacune).':c.tier===1?'Remise fixe de 5 %.':`Fourchette autorisée : ${c.min} à ${c.max} %.`;
-  $('francoBar').style.width=Math.min(100,c.netProd/FRANCO*100)+'%';
-  $('francoTxt').textContent=c.franco?`Franco de port atteint (${eur(c.netProd)} HT de produits). Livraison prévue le ${fr(c.liv)}.`:`${eur(c.netProd)} HT sur ${FRANCO} € : port facturé 5 € HT par carton, soit ${eur(c.port)} HT. Livraison prévue le ${fr(c.liv)}.`;
-  $('plvTxt').textContent=c.units>=48?`${c.units} unités : affichettes, mini-savons, présentoir en bois et panneau vitrine offerts.`:c.units>=24?`${c.units} unités : affichettes et mini-savons offerts. Présentoir et panneau vitrine offerts dès 48 unités (encore ${48-c.units}).`:`${c.units} unités : PLV payante en dessous de 24 unités.`;
-  $('plvOpts').innerHTML=c.plv.map(x=>`<label class="opt${x.free?' free':''}"><span>${x.name}</span>${x.free?'<em>Offert</em>':`<input class="num" type="number" min="0" step="1" data-plv="${x.id}" value="${x.q}" aria-label="Quantité ${x.name}"><em>${eur(x.pu)} HT</em>`}</label>`).join('');
-  document.querySelector(`input[name=zone][value=${S.zone}]`).checked=true;
-  document.querySelector(`input[name=anim][value="${S.anim}"]`).checked=true;
-  document.querySelector(`input[name=pay][value="${S.pay}"]`).checked=true;
-  $('visite').checked=S.visite;$('acompte').value=S.acompte;
-  $('echTxt').textContent='échéance '+fr(c.ech);
-  $('escTxt').textContent=c.escompte?'− '+eur(c.escompte):'− 2 %';
+  const block=(title,right,g,ps)=>{let last=null,b='';ps.forEach(p=>{if(p.peau&&p.peau!==last){b+=`<tr class="grp"><td colspan="7" class="caps">${esc(p.peau)}</td></tr>`;last=p.peau}b+=row(p)});
+    return `<div class="sec"><h2>${title}</h2><span>${right}</span></div><table class="cat">${head(g)}<tbody>${b}</tbody></table>`};
+  G.slice(0,4).forEach(g=>{h+=block(g.name,`Carton de ${g.per} · ${eur(g.per*P.find(p=>p.g===g.id).ht)} HT`,g,P.filter(p=>p.g===g.id))});
+  h+=block('Hygiène bucco-dentaire et corps','',GM.DEN,P.filter(p=>p.g==='DEN'||p.g==='LIQ'));
+  $('cat').innerHTML=h;
 }
 
 function docHTML(c,kind){
-  const f=k=>esc(S.f[k]||'');
-  const blank=k=>S.f[k]?f(k):'<span style="color:#b9c2bb">à compléter</span>';
-  const isD=kind==='devis';
-  const numDoc=isD?f('num').replace(/^BC/,'DEV'):f('num');
+  const f=k=>esc(S.f[k]||''),blank=k=>S.f[k]?f(k):'<span style="color:#b9b2aa">à compléter</span>';
+  const isD=kind==='devis',num=isD?f('num').replace(/^BC/,'DEV'):f('num');
   const valid=new Date(c.od);valid.setDate(valid.getDate()+30);
-  const lines=c.items.map(i=>`<tr><td>${i.ref}</td><td>${esc(i.name)}<br><span style="color:#66736a">${GM[i.g].name.split(' ·')[0]} · carton de ${i.per}</span></td><td class="n">${i.c}</td><td class="n">${i.u}</td><td class="n">${eur(i.ht)}</td><td class="n">20 %</td><td class="n">${eur(i.tot)}</td><td class="n">${eur(r2(i.tot*1.2))}</td></tr>`).join('');
-  const plvL=c.plv.filter(x=>!x.free&&x.q).map(x=>`<tr><td>PLV</td><td>${x.name}</td><td class="n"></td><td class="n">${x.q}</td><td class="n">${eur(x.pu)}</td><td class="n">20 %</td><td class="n">${eur(x.tot)}</td><td class="n">${eur(r2(x.tot*1.2))}</td></tr>`).join('');
-  const extra=[c.units>=24?`<tr class="sub"><td>PLV</td><td>Affichettes et échantillons (mini-savons)</td><td></td><td class="n">1</td><td class="n">offert</td><td class="n">20 %</td><td class="n">${eur(0)}</td><td class="n">${eur(0)}</td></tr>`:'',
-    c.units>=48?`<tr class="sub"><td>PLV</td><td>Présentoir en bois et panneau vitrine Louise Émoi</td><td></td><td class="n">1</td><td class="n">offert</td><td class="n">20 %</td><td class="n">${eur(0)}</td><td class="n">${eur(0)}</td></tr>`:'',
-    S.anim!=='0'?`<tr${S.anim==='2'?' class="sub"':''}><td>SERV</td><td>Animation conseil en pharmacie (½ journée)</td><td></td><td class="n">1</td><td class="n">${S.anim==='1'?eur(100):'offerte'}</td><td class="n">20 %</td><td class="n">${eur(c.anim)}</td><td class="n">${eur(c.anim*1.2)}</td></tr>`:'',
-    S.visite?`<tr class="sub"><td>SERV</td><td>Visite de l'atelier de Vielmur-sur-Agout (formation de l'équipe)</td><td></td><td class="n">1</td><td class="n">offerte</td><td class="n">20 %</td><td class="n">${eur(0)}</td><td class="n">${eur(0)}</td></tr>`:''].join('');
-  const tr=(l,v,k)=>`<tr class="${k||''}"><td>${l}</td><td class="n">${eur(v)}</td></tr>`;
-  const tots=[tr('Montant brut HT (produits)',c.brut),c.rem?tr(`Remise ${String(c.rate).replace('.',',')} %`,-c.rem,'m'):'',tr('Net commercial HT',c.netCom),
-    c.escompte?tr('Escompte 2 % (comptant)',-c.escompte,'m'):'',c.escompte?tr('Net financier HT',c.netFin):'',
-    tr(c.franco?'Frais de port (franco)':`Frais de port (${c.cart} cartons × 5 €)`,c.port),tr('Total net HT',c.netHT),tr('TVA 20 %',c.tva),tr('Net à payer TTC',c.ttc,'g'),
-    !isD&&c.acompte?tr('Acompte versé',-c.acompte,'m'):'',!isD&&c.acompte?tr('Reste à payer TTC',r2(c.ttc-c.acompte),'g'):''].join('');
-  const pay=S.pay==='cpt'?'Comptant, à la commande, escompte de 2 % déduit':`Virement à 30 jours fin de mois, échéance le ${fr(c.ech)}`;
-  return `<div class="hd"><div><img src="${IMG.logo}" alt="Louise émoi"><div style="margin-top:8px">${f('fNom')} · ${f('fAdr')}<br>SIREN / RCS : ${blank('fSiren')}${S.f.fCont?'<br>Commerciaux : '+f('fCont'):''}</div></div>
-   <div class="r"><h1>${isD?'Devis':'Bon de commande'}</h1><div>N° ${numDoc}</div><div>Date : ${fr(c.od)}</div>${isD?`<div>Valable jusqu'au ${fr(valid)}</div>`:''}</div></div>
-   <div class="parties"><div><b>Fournisseur</b>${f('fNom')}<br>${f('fAdr')}<br>SIREN / RCS : ${blank('fSiren')}</div>
-   <div><b>Client</b>${f('cNom')}<br>À l'attention de ${f('cCont')}<br>${f('cAdr')}<br>SIRET : ${blank('cSiret')}${S.f.cMail?'<br>'+f('cMail'):''}</div></div>
-   <table><thead><tr><th>Réf.</th><th>Désignation</th><th class="n">Cartons</th><th class="n">Unités</th><th class="n">PU HT</th><th class="n">TVA</th><th class="n">Total HT</th><th class="n">Total TTC</th></tr></thead>
-   <tbody>${lines||'<tr><td colspan="8">Aucun produit sélectionné</td></tr>'}${plvL}${extra}</tbody></table>
-   <div class="tots"><div class="info">
-     <p><b>Remise :</b> ${c.tier?`palier ${c.tier} (${c.refs} références, ${c.cart} cartons), ${String(c.rate).replace('.',',')} % sur les produits`:'aucune (moins de 4 références)'}</p>
-     <p><b>Livraison :</b> ${S.zone==='tls'?"Toulouse et agglomération, par l'équipe Louise Émoi sous 48 h":'transporteur, sous 72 h'} · prévue le ${fr(c.liv)} · ${f('cAdr')}</p>
-     <p><b>Frais de port :</b> ${c.franco?'franco de port (commande ≥ 250 € HT)':'5 € HT par carton (commande < 250 € HT)'}</p>
-     <p><b>Paiement :</b> ${pay}${!isD&&c.acompte?' · acompte de '+eur(c.acompte):''}</p>
-     <p><b>Supports :</b> kit de communication (visuels réseaux sociaux, fiches conseil par type de peau) et référencement du point de vente sur louiseemoi.com.</p>
-     <p><b>Prix de vente conseillés :</b> identiques aux prix publics de la marque (PVC TTC du catalogue).</p>
-   </div><table>${tots}</table></div>
-   ${isD?`<div class="cgv">Devis gratuit, valable 30 jours. Pour l'accepter, retournez-le daté et signé avec la mention « Bon pour accord ».</div>
-   <div class="sign"><div>Pour Louise Émoi<br>Date et signature</div><div>Pour le client : « Bon pour accord »<br>Date, signature et cachet</div></div>`
-   :`<div class="cgv">☐ Le client reconnaît avoir lu et accepté les Conditions Générales de Vente de Louise Émoi.</div>
-   <div class="sign"><div>Le fournisseur<br>Date, signature et cachet</div><div>Le client, « Bon pour commande »<br>Date, signature et cachet</div></div>`}
-   <div class="foot">Une fois signé par les deux parties, ce bon de commande vaut contrat de vente : Louise Émoi s'engage à livrer, le client à réceptionner et à payer la commande. La facture est émise à la livraison. Pénalités de retard au taux légal et indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 du Code de commerce). Cosmétiques notifiés sur le portail CPNP.</div>`;
+  const L=(ref,name,detail,cart,u,pu,tot,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${ref}</td><td>${name}${detail?`<br><span style="color:#726f6d">${detail}</span>`:''}</td><td class="n">${cart}</td><td class="n">${u}</td><td class="n">${pu}</td><td class="n">20 %</td><td class="n">${eur(tot)}</td><td class="n">${eur(r2(tot*1.2))}</td></tr>`;
+  let rows=c.items.map(i=>L(i.ref,esc(i.name),`${GM[i.g].short} · carton de ${i.per}`,i.c,i.u,`<span class="o">${eur(i.ht)}</span>`,i.tot)).join('');
+  c.plv.filter(x=>!x.free&&x.q).forEach(x=>rows+=L('PLV',x.name,'','',x.q,eur(x.pu),x.tot));
+  if(c.units>=24)rows+=L('PLV','Affichettes et échantillons (mini-savons)','','',1,'offert',0,'sub');
+  if(c.units>=48)rows+=L('PLV','Présentoir en bois et panneau vitrine','','',1,'offert',0,'sub');
+  if(S.anim!=='0')rows+=L('SERV','Animation conseil en pharmacie, une demi-journée','','',1,S.anim==='1'?eur(100):'offerte',c.anim,S.anim==='2'?'sub':'');
+  if(S.visite)rows+=L('SERV',"Visite de l'atelier de Vielmur-sur-Agout",'','',1,'offerte',0,'sub');
+  const T=(l,v,k)=>`<tr${k?` class="${k}"`:''}><td>${l}</td><td class="n">${eur(v)}</td></tr>`;
+  const tots=T('Montant brut HT',c.brut)+(c.rem?T('Remise '+pct(c.rate),-c.rem,'m'):'')+T('Net commercial HT',c.netCom)
+    +(c.escompte?T('Escompte 2 %',-c.escompte,'m')+T('Net financier HT',c.netFin):'')
+    +T(c.franco?'Frais de port (franco)':'Frais de port',c.port)+T('Total net HT',c.netHT)+T('TVA 20 %',c.tva)+T('Net à payer TTC',c.ttc,'g')
+    +(!isD&&c.acompte?T('Acompte versé',-c.acompte,'m')+T('Reste à payer TTC',r2(c.ttc-c.acompte),'g'):'');
+  const pay=S.pay==='cpt'?'comptant, escompte de 2 % déduit':`30 jours fin de mois, échéance le ${fr(c.ech)}`;
+  return `<div class="hd"><img src="${IMG.logo}" alt="Louise émoi"><div class="cp">${isD?'Devis':'Bon de commande'}<br>N° ${num}</div></div>
+  <h1>${isD?'Devis':'Bon de commande'}</h1><div class="meta">Le ${fr(c.od)}${isD?` · valable jusqu'au ${fr(valid)}`:''}</div>
+  <div class="parties"><div><div class="lab">Fournisseur</div>${f('fNom')}<br>${f('fAdr')}<br>SIREN / RCS : ${blank('fSiren')}${S.f.fCont?'<br>Commerciaux : '+f('fCont'):''}</div>
+  <div><div class="lab">Client</div>${f('cNom')}<br>À l'attention de ${f('cCont')}<br>${f('cAdr')}<br>SIRET : ${blank('cSiret')}${S.f.cMail?'<br>'+f('cMail'):''}</div></div>
+  <table class="lines"><thead><tr><th>Réf.</th><th>Désignation</th><th class="n">Cartons</th><th class="n">Unités</th><th class="n">PU HT</th><th class="n">TVA</th><th class="n">Total HT</th><th class="n">Total TTC</th></tr></thead>
+  <tbody>${rows||'<tr><td colspan="8">Aucun produit</td></tr>'}</tbody></table>
+  <div class="bot"><div>
+    <div class="lab">Conditions</div>
+    <p><b>Livraison :</b> ${S.zone==='tls'?"par l'équipe Louise Émoi sous 48 h":'par transporteur sous 72 h'}, prévue le ${fr(c.liv)}, à l'adresse du client.</p>
+    <p><b>Frais de port :</b> ${c.franco?'franco de port':`${c.cart} carton${c.cart>1?'s':''} × 5 € HT`}.</p>
+    <p><b>Paiement :</b> ${pay}${!isD&&c.acompte?`, acompte de ${eur(c.acompte)}`:''}.</p>
+    <p><b>Prix de vente conseillés :</b> prix publics de la marque, affichés sur louiseemoi.com.</p>
+    <p><b>Supports :</b> kit de communication (visuels réseaux sociaux, fiches conseil par type de peau).</p>
+  </div><table class="tot">${tots}</table></div>
+  ${isD?`<div class="cgv">Devis gratuit, valable 30 jours. Pour l'accepter, retournez-le daté et signé avec la mention « Bon pour accord ».</div>
+  <div class="sign"><div>Louise Émoi<br>Date et signature</div><div>Le client, « Bon pour accord »<br>Date, signature et cachet</div></div>`
+  :`<div class="cgv">☐ Le client reconnaît avoir lu et accepté les Conditions Générales de Vente de Louise Émoi.</div>
+  <div class="sign"><div>Le fournisseur<br>Date, signature et cachet</div><div>Le client, « Bon pour commande »<br>Date, signature et cachet</div></div>`}
+  <div class="foot"><span>Louise Émoi · Vielmur-sur-Agout (81)</span><span>Pénalités de retard au taux légal, indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 du Code de commerce).</span></div>`;
 }
 
-function renderForm(){
-  $('form').innerHTML=FIELDS.map(([k,l])=>`<label>${l}<input id="in-${k}" data-k="${k}" type="${k==='date'?'date':'text'}" value="${esc(S.f[k]||'')}"${['fSiren','cSiret','cMail','fCont'].includes(k)?' placeholder="à compléter"':''}></label>`).join('');
-}
-
-function render(scope){
+function renderSide(){
   const c=calc();
-  if(scope!=='side'&&scope!=='doc'){renderFilters();renderCat()}
-  renderSide(c);renderCond(c);
+  $('barTxt').innerHTML=c.refs?`${c.refs} réf. · ${c.cart} carton${c.cart>1?'s':''} · <b>${eur(c.ttc)}</b> TTC`:'Aucun produit sélectionné';
+  $('recapTop').textContent=`${c.refs} références · ${c.cart} cartons · ${c.units} unités`;
+  $('rate').value=S.rate;$('acompte').value=S.acompte;$('visite').checked=S.visite;
+  for(const [n,v] of [['zone',S.zone],['anim',S.anim],['pay',S.pay]])document.querySelector(`input[name=${n}][value="${v}"]`).checked=true;
+  $('portTxt').textContent=`Livraison prévue le ${fr(c.liv)}. `+(c.franco?'Franco de port.':`Frais de port : ${eur(c.port)} HT (franco à partir de 250 € HT).`);
+  $('echTxt').textContent='échéance '+fr(c.ech);
+  const free=c.units>=48?'Affichettes, mini-savons, présentoir en bois et panneau vitrine offerts.':c.units>=24?'Affichettes et mini-savons offerts.':'';
+  $('plv').innerHTML=(free?`<p style="margin:0 0 6px">${free}</p>`:'')+c.plv.filter(x=>!x.free).map(x=>`<label class="row"><span>${x.name}</span><input class="field" type="number" min="0" step="1" data-plv="${x.id}" value="${x.q}" aria-label="${x.name}"><em>${eur(x.pu)} HT</em></label>`).join('');
+  const s=[['Montant brut HT',c.brut]];
+  if(c.rem)s.push(['Remise '+pct(c.rate),-c.rem,'m']);
+  if(c.plvTot)s.push(['PLV',c.plvTot]);if(c.anim)s.push(['Animation',c.anim]);
+  s.push(['Net commercial HT',c.netCom]);
+  if(c.escompte)s.push(['Escompte 2 %',-c.escompte,'m'],['Net financier HT',c.netFin]);
+  s.push([c.franco?'Frais de port (franco)':'Frais de port',c.port],['Total net HT',c.netHT],['TVA 20 %',c.tva],['Net à payer TTC',c.ttc,'g']);
+  if(c.acompte)s.push(['Acompte',-c.acompte,'m'],['Reste à payer TTC',r2(c.ttc-c.acompte),'g']);
+  $('sum').innerHTML=s.map(([l,v,k])=>`<dt class="${k||''}">${l}</dt><dd class="${k||''}">${eur(v)}</dd>`).join('');
   $('doc').innerHTML=docHTML(c,S.doc);
   document.querySelectorAll('[data-doc]').forEach(b=>b.classList.toggle('on',b.dataset.doc===S.doc));
-  document.body.classList.toggle('vend',S.vend);$('vend').checked=S.vend;
   save();
 }
 
+function setQty(ref,q){
+  q=Math.max(0,Math.min(99,Math.floor(+q||0)));if(q)S.q[ref]=q;else delete S.q[ref];
+  const tr=document.querySelector(`tr[data-ref="${ref}"]`);if(tr){tr.classList.toggle('sel',q>0);tr.querySelector('input').value=q}
+  renderSide();
+}
 function route(){
-  const v=['catalogue','conditions','documents'].includes(location.hash.slice(1))?location.hash.slice(1):'catalogue';
+  const views=['catalogue','commande','documents'],v=views.includes(location.hash.slice(1))?location.hash.slice(1):'catalogue';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
-  document.querySelectorAll('.steps a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  $('go').textContent=v==='catalogue'?'Conditions négociées →':'Voir le bon de commande';$('go').href=v==='catalogue'?'#conditions':'#documents';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  const n=$('next');if(v==='catalogue'){n.textContent='Commande';n.href='#commande'}else if(v==='commande'){n.textContent='Bon de commande';n.href='#documents'}else{n.textContent='Catalogue';n.href='#catalogue'}
+  if(location.hash)scrollTo(0,0);
 }
 
 document.addEventListener('click',e=>{
-  const fb=e.target.closest('[data-f]');if(fb){S.filter=fb.dataset.f;render();return}
-  const sb=e.target.closest('.stepper button');if(sb){const ref=sb.closest('.prod').dataset.ref;S.q[ref]=Math.max(0,(S.q[ref]||0)+(+sb.dataset.d));if(!S.q[ref])delete S.q[ref];
-    const y=sb.getBoundingClientRect().top;render();const nb=document.querySelector(`.prod[data-ref="${ref}"] .stepper button[data-d="${sb.dataset.d}"]`);if(nb){window.scrollBy(0,nb.getBoundingClientRect().top-y);nb.focus({preventScroll:true})}return}
-  const db=e.target.closest('[data-doc]');if(db){S.doc=db.dataset.doc;render('doc');return}
+  const b=e.target.closest('.qty button');if(b){const ref=b.closest('tr').dataset.ref;setQty(ref,(S.q[ref]||0)+(+b.dataset.d));return}
+  const d=e.target.closest('[data-doc]');if(d){S.doc=d.dataset.doc;renderSide()}
 });
-$('clear').addEventListener('click',()=>{S.q={};S.plv={pres:0,aff:0,affp:0};S.acompte=0;render()});
-$('rate').addEventListener('input',e=>{S.rate=+e.target.value;render('side')});
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.closest('.qty')){setQty(t.closest('tr').dataset.ref,t.value);return}
   if(t.name==='zone')S.zone=t.value;else if(t.name==='anim')S.anim=t.value;else if(t.name==='pay')S.pay=t.value;
   else if(t.id==='visite')S.visite=t.checked;else if(t.id==='acompte')S.acompte=Math.max(0,+t.value||0);
-  else if(t.dataset.plv)S.plv[t.dataset.plv]=Math.max(0,Math.floor(+t.value||0));
-  else if(t.id==='vend')S.vend=t.checked;else return;
-  render('side')});
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S.f[k]=e.target.value;if(k!=='date'||e.target.value)render('doc')}});
+  else if(t.id==='rate')S.rate=Math.min(15,Math.max(0,+t.value||0));
+  else if(t.dataset.plv)S.plv[t.dataset.plv]=Math.max(0,Math.floor(+t.value||0));else return;
+  renderSide()});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S.f[k]=e.target.value;if(k!=='date'||e.target.value)renderSide()}});
+const clearAll=()=>{S.q={};S.plv={pres:0,aff:0,affp:0};S.acompte=0;S.rate=0;renderCat();renderSide()};
+$('clear').addEventListener('click',clearAll);$('clear2').addEventListener('click',clearAll);
 
 function standalone(){
-  const c=calc(),title=(S.doc==='devis'?'Devis ':'Bon de commande ')+(S.doc==='devis'?S.f.num.replace(/^BC/,'DEV'):S.f.num);
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet"><style>body{margin:0;background:#eef3ec;font:13px/1.45 Jost,system-ui,sans-serif}.paper{background:#fff;width:794px;margin:24px auto;padding:48px 52px}.pr{display:block;margin:16px auto 0;padding:10px 20px;border-radius:99px;border:0;background:#5d7a5f;color:#fff;font:inherit;cursor:pointer}@page{size:A4;margin:0}@media print{body{background:#fff}.paper{margin:0;width:auto}.pr{display:none}}${$('docstyle').textContent}</style></head><body><button class="pr" onclick="print()">Imprimer / enregistrer en PDF</button><div class="paper"><div class="d">${docHTML(c,S.doc)}</div></div></body></html>`;
+  const c=calc(),t=(S.doc==='devis'?'Devis ':'Bon de commande ')+(S.doc==='devis'?S.f.num.replace(/^BC/,'DEV'):S.f.num);
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(t)}</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Jost:wght@300;500&display=swap" rel="stylesheet"><style>body{margin:0;background:#f0e9df}.paper{background:#fff;width:794px;margin:24px auto;padding:48px 52px}.pr{display:block;margin:16px auto 0;padding:10px 22px;border-radius:99px;border:0;background:#5f6e52;color:#fff;font:15px Jost,sans-serif;cursor:pointer}@page{size:A4;margin:0}@media print{body{background:#fff}.paper{margin:0;width:auto}.pr{display:none}}${$('docstyle').textContent}</style></head><body><button class="pr" onclick="print()">Imprimer / enregistrer en PDF</button><div class="paper"><div class="d">${docHTML(c,S.doc)}</div></div></body></html>`;
 }
 let dlr=null;
 (async()=>{try{dlr=await window.claude?.use?.('downloads')}catch(e){}})();
 $('dl').addEventListener('click',async()=>{
-  const name=(S.doc==='devis'?'Devis-':'Bon-de-commande-')+(S.f.cNom||'client').replace(/[^\wÀ-ÿ-]+/g,'-')+'.html';
-  const html=standalone();
+  const name=(S.doc==='devis'?'Devis-':'Bon-de-commande-')+(S.f.cNom||'client').replace(/[^\wÀ-ÿ-]+/g,'-')+'.html',html=standalone();
   try{
     if(dlr){await dlr.save({filename:name,data:html});$('dlmsg').textContent='Fichier enregistré : ouvrez-le puis « Imprimer / enregistrer en PDF ».';return}
     if(!window.claude){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();return}}
@@ -473,8 +395,9 @@ $('dl').addEventListener('click',async()=>{
   }catch(err){$('dlmsg').textContent='Téléchargement annulé.'}
 });
 
+$('form').innerHTML=FIELDS.map(([k,l])=>`<label>${l}<input id="in-${k}" data-k="${k}" type="${k==='date'?'date':'text'}" value="${esc(S.f[k]||'')}"${['fSiren','cSiret','cMail','fCont'].includes(k)?' placeholder="à compléter"':''}></label>`).join('');
 addEventListener('hashchange',route);
-renderForm();route();render();
+renderCat();route();renderSide();
 }
 </script>
 </body>
