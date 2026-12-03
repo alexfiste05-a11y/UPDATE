@@ -56,6 +56,8 @@ table.cat{width:100%;border-collapse:collapse}
 .qty{display:inline-flex;align-items:center;gap:4px}
 .qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:#fff;cursor:pointer;font-size:18px;line-height:1;color:var(--brown)}
 .qty button:hover{border-color:var(--brown)}
+.qty button:disabled{opacity:.3;cursor:default}
+.row .qty{flex:none}
 .qty input{width:40px;height:34px;border:0;background:transparent;text-align:center;font-size:16px;-moz-appearance:textfield}
 .qty input::-webkit-inner-spin-button{display:none}
 @media(max-width:700px){.c-ref,.c-act,.c-pvc{display:none}.pn small{display:block}.cat th,.cat td{padding-left:4px;padding-right:4px}.th{width:44px}.th i{width:38px;height:38px}.qty{gap:0}.qty button{width:30px;height:30px;font-size:16px}.qty input{width:28px}}
@@ -147,7 +149,7 @@ details summary{cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:
     <div class="sec"><h2>Votre commande</h2><span><span id="recapTop"></span> · <button class="tab" id="clear2" style="margin:0;padding:0;font-size:14px">Vider</button></span></div>
     <div class="block">
       <h3>Remise</h3>
-      <label class="row"><span>Remise commerciale accordée sur les produits</span><input class="field" type="number" id="rate" min="0" max="15" step="0.5" value="0" aria-label="Remise en pourcentage"><em>%</em></label>
+      <div class="row"><span>Remise sur quantité<br><small style="color:var(--soft);font-size:14px">Appliquée automatiquement selon les quantités commandées</small></span><span class="qty"><button data-r="-1" aria-label="Baisser la remise">−</button><b id="rateTxt" style="min-width:64px;text-align:center;font-size:18px">0 %</b><button data-r="1" aria-label="Augmenter la remise">+</button></span></div>
     </div>
     <div class="block">
       <h3>Livraison</h3>
@@ -251,7 +253,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const r2=v=>Math.round(v*100)/100;
 const $=id=>document.getElementById(id);
 
-let S={q:{'SAV-07':2,'SAV-09':1,'SAV-04':1,'SAV-11':1,'BAU-02':1,'BAU-01':1,'DEO-01':1},rate:0,zone:'tls',anim:'0',visite:true,pay:'30',acompte:0,plv:{pres:0,aff:0,affp:0},f:{},doc:'bc'};
+let S={q:{'SAV-07':2,'SAV-09':1,'SAV-04':1,'SAV-11':1,'BAU-02':1,'BAU-01':1,'DEO-01':1},adj:null,adjTier:0,zone:'tls',anim:'0',visite:true,pay:'30',acompte:0,plv:{pres:0,aff:0,affp:0},f:{},doc:'bc'};
 try{const s=JSON.parse(localStorage.getItem('le-commande')||'null');if(s)S={...S,...s}}catch(e){}
 FIELDS.forEach(([k,,v])=>{if(S.f[k]===undefined)S.f[k]=v});
 if(!S.f.num)S.f.num='BC-'+today.getFullYear()+pad(today.getMonth()+1)+pad(today.getDate())+'-001';
@@ -261,7 +263,9 @@ const save=()=>{try{localStorage.setItem('le-commande',JSON.stringify(S))}catch(
 function calc(){
   const items=P.filter(p=>S.q[p.ref]>0).map(p=>{const per=GM[p.g].per,c=S.q[p.ref],u=c*per;return {...p,c,per,u,tot:r2(u*p.ht)}});
   const refs=items.length,cart=items.reduce((a,b)=>a+b.c,0),units=items.reduce((a,b)=>a+b.u,0);
-  const rate=Math.min(15,Math.max(0,+S.rate||0));
+  let tier=0,min=0,max=0;
+  if(refs>10&&cart>=12){tier=3;min=10;max=15}else if(refs>=6&&cart>=8){tier=2;min=5;max=10}else if(refs>=4){tier=1;min=5;max=5}
+  const rate=tier?(S.adj!=null&&S.adjTier===tier?Math.min(max,Math.max(min,S.adj)):min):0;
   const brut=r2(items.reduce((a,b)=>a+b.tot,0)),rem=r2(brut*rate/100),netProd=r2(brut-rem);
   const plv=PLV.map(x=>{const free=units>=x.free,q=S.plv[x.id]||0;return {...x,q,free,tot:free?0:r2(q*x.pu)}});
   const plvTot=r2(plv.reduce((a,b)=>a+b.tot,0)),anim=S.anim==='1'?100:0;
@@ -271,7 +275,7 @@ function calc(){
   const od=new Date(S.f.date+'T12:00:00'),d30=new Date(od);d30.setDate(d30.getDate()+30);
   const ech=new Date(d30.getFullYear(),d30.getMonth()+1,0);
   const liv=new Date(od);let add=S.zone==='tls'?2:3;while(add>0){liv.setDate(liv.getDate()+1);if(liv.getDay()%6)add--}
-  return {items,refs,cart,units,rate,brut,rem,netProd,plv,plvTot,anim,netCom,escompte,netFin,franco,port,netHT,tva,ttc,acompte,ech,liv,od};
+  return {items,refs,cart,units,tier,min,max,rate,brut,rem,netProd,plv,plvTot,anim,netCom,escompte,netFin,franco,port,netHT,tva,ttc,acompte,ech,liv,od};
 }
 
 function row(p){
@@ -303,7 +307,7 @@ function docHTML(c,kind){
   if(S.anim!=='0')rows+=L('SERV','Animation conseil en pharmacie, une demi-journée','','',1,S.anim==='1'?eur(100):'offerte',c.anim,S.anim==='2'?'sub':'');
   if(S.visite)rows+=L('SERV',"Visite de l'atelier de Vielmur-sur-Agout",'','',1,'offerte',0,'sub');
   const T=(l,v,k)=>`<tr${k?` class="${k}"`:''}><td>${l}</td><td class="n">${eur(v)}</td></tr>`;
-  const tots=T('Montant brut HT',c.brut)+(c.rem?T('Remise '+pct(c.rate),-c.rem,'m'):'')+T('Net commercial HT',c.netCom)
+  const tots=T('Montant brut HT',c.brut)+(c.rem?T('Remise quantitative '+pct(c.rate),-c.rem,'m'):'')+T('Net commercial HT',c.netCom)
     +(c.escompte?T('Escompte 2 %',-c.escompte,'m')+T('Net financier HT',c.netFin):'')
     +T(c.franco?'Frais de port (franco)':'Frais de port',c.port)+T('Total net HT',c.netHT)+T('TVA 20 %',c.tva)+T('Net à payer TTC',c.ttc,'g')
     +(!isD&&c.acompte?T('Acompte versé',-c.acompte,'m')+T('Reste à payer TTC',r2(c.ttc-c.acompte),'g'):'');
@@ -333,14 +337,15 @@ function renderSide(){
   const c=calc();
   $('barTxt').innerHTML=c.refs?`${c.refs} réf. · ${c.cart} carton${c.cart>1?'s':''} · <b>${eur(c.ttc)}</b> TTC`:'Aucun produit sélectionné';
   $('recapTop').textContent=`${c.refs} références · ${c.cart} cartons · ${c.units} unités`;
-  $('rate').value=S.rate;$('acompte').value=S.acompte;$('visite').checked=S.visite;
+  $('rateTxt').textContent=pct(c.rate);document.querySelector('[data-r="-1"]').disabled=c.rate<=c.min;document.querySelector('[data-r="1"]').disabled=c.rate>=c.max;
+  $('acompte').value=S.acompte;$('visite').checked=S.visite;
   for(const [n,v] of [['zone',S.zone],['anim',S.anim],['pay',S.pay]])document.querySelector(`input[name=${n}][value="${v}"]`).checked=true;
   $('portTxt').textContent=`Livraison prévue le ${fr(c.liv)}. `+(c.franco?'Franco de port.':`Frais de port : ${eur(c.port)} HT (franco à partir de 250 € HT).`);
   $('echTxt').textContent='échéance '+fr(c.ech);
   const free=c.units>=48?'Affichettes, mini-savons, présentoir en bois et panneau vitrine offerts.':c.units>=24?'Affichettes et mini-savons offerts.':'';
   $('plv').innerHTML=(free?`<p style="margin:0 0 6px">${free}</p>`:'')+c.plv.filter(x=>!x.free).map(x=>`<label class="row"><span>${x.name}</span><input class="field" type="number" min="0" step="1" data-plv="${x.id}" value="${x.q}" aria-label="${x.name}"><em>${eur(x.pu)} HT</em></label>`).join('');
   const s=[['Montant brut HT',c.brut]];
-  if(c.rem)s.push(['Remise '+pct(c.rate),-c.rem,'m']);
+  if(c.rem)s.push(['Remise quantitative '+pct(c.rate),-c.rem,'m']);
   if(c.plvTot)s.push(['PLV',c.plvTot]);if(c.anim)s.push(['Animation',c.anim]);
   s.push(['Net commercial HT',c.netCom]);
   if(c.escompte)s.push(['Escompte 2 %',-c.escompte,'m'],['Net financier HT',c.netFin]);
@@ -366,6 +371,7 @@ function route(){
 }
 
 document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-r]');if(r){const c=calc();S.adj=Math.min(c.max,Math.max(c.min,c.rate+(+r.dataset.r)));S.adjTier=c.tier;renderSide();return}
   const b=e.target.closest('.qty button');if(b){const ref=b.closest('tr').dataset.ref;setQty(ref,(S.q[ref]||0)+(+b.dataset.d));return}
   const d=e.target.closest('[data-doc]');if(d){S.doc=d.dataset.doc;renderSide()}
 });
@@ -373,11 +379,10 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.closest('.qty')){setQty(t.closest('tr').dataset.ref,t.value);return}
   if(t.name==='zone')S.zone=t.value;else if(t.name==='anim')S.anim=t.value;else if(t.name==='pay')S.pay=t.value;
   else if(t.id==='visite')S.visite=t.checked;else if(t.id==='acompte')S.acompte=Math.max(0,+t.value||0);
-  else if(t.id==='rate')S.rate=Math.min(15,Math.max(0,+t.value||0));
   else if(t.dataset.plv)S.plv[t.dataset.plv]=Math.max(0,Math.floor(+t.value||0));else return;
   renderSide()});
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S.f[k]=e.target.value;if(k!=='date'||e.target.value)renderSide()}});
-const clearAll=()=>{S.q={};S.plv={pres:0,aff:0,affp:0};S.acompte=0;S.rate=0;renderCat();renderSide()};
+const clearAll=()=>{S.q={};S.plv={pres:0,aff:0,affp:0};S.acompte=0;S.adj=null;renderCat();renderSide()};
 $('clear').addEventListener('click',clearAll);$('clear2').addEventListener('click',clearAll);
 
 function standalone(){
